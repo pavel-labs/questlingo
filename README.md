@@ -108,6 +108,7 @@ npm run dist        # Windows installer
 
 - `src/main/app.ts` creates all the parts of the app and connects them.
 - In `src/renderer/overlay`, `components` know nothing about the app, `features` (messages, settings, speech) are built from them, and `app` puts everything together.
+- The interface is compiled with React Compiler, so it needs no `useMemo`, `useCallback` or `memo`. The build fails when the compiler has to skip a component.
 - `src/shared/ipc.ts` lists everything that the pages can ask the main process to do.
 - Every game has its own file in `src/main/games`. To add a game, implement `GameReader` there and add it to `GAMES` in `src/shared/games.ts`, the type checker will point to the rest.
 - A translation engine implements `TranslationEngine`, see `src/main/translation/engines`.

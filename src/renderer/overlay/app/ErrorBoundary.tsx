@@ -1,15 +1,10 @@
 import { Component, type ReactNode } from 'react';
-import type { TFunction } from '#shared/i18n';
+import { getT, type UiLanguage } from '#shared/i18n';
 import { Button } from '../components/Button';
 import styles from './ErrorBoundary.module.css';
 
-interface Props {
-  t: TFunction;
-  children: ReactNode;
-}
-
 // Without it an error in one component would leave an empty window without any buttons
-export class ErrorBoundary extends Component<Props, { hasError: boolean }> {
+export class ErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean }> {
   state = { hasError: false };
 
   static getDerivedStateFromError() {
@@ -17,9 +12,10 @@ export class ErrorBoundary extends Component<Props, { hasError: boolean }> {
   }
 
   render() {
-    const { t, children } = this.props;
-    if (!this.state.hasError) return children;
+    if (!this.state.hasError) return this.props.children;
 
+    // The contexts are gone together with the app, but the page remembers the language
+    const t = getT(document.documentElement.lang as UiLanguage);
     return (
       <div role="alert" className={styles.error}>
         {t('crash')}

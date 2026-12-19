@@ -1,4 +1,3 @@
-import { memo } from 'react';
 import type { Message } from '#shared/messages';
 import { useT } from '../../context/I18nContext';
 import { useSettings } from '../../context/SettingsContext';
@@ -12,18 +11,13 @@ interface Props {
   message: Message;
   isLocked: boolean;
   isEdited: boolean;
-  onToggleEditor: (id: number) => void;
+  onToggleEditor: () => void;
 }
 
-export const MessageCard = memo(function MessageCard({
-  message,
-  isLocked,
-  isEdited,
-  onToggleEditor,
-}: Props) {
+export function MessageCard({ message, isLocked, isEdited, onToggleEditor }: Props) {
   const t = useT();
   const { settings } = useSettings();
-  const { id, kind, speaker, lang, text, translation, replies } = message;
+  const { kind, speaker, lang, text, translation, replies } = message;
   const canEdit = kind === 'npc' && !isLocked;
 
   function replay() {
@@ -36,7 +30,7 @@ export const MessageCard = memo(function MessageCard({
       <MessageHeader
         speaker={speaker}
         isEdited={isEdited}
-        onEdit={canEdit ? () => onToggleEditor(id) : undefined}
+        onEdit={canEdit ? onToggleEditor : undefined}
         onReplay={translation && !isLocked ? replay : undefined}
       />
       {canEdit && isEdited && <RoleEditor name={speaker} lang={lang} onListen={replay} />}
@@ -46,4 +40,4 @@ export const MessageCard = memo(function MessageCard({
       <ReplyList replies={replies} />
     </article>
   );
-});
+}

@@ -1,6 +1,7 @@
 import asc from 'assemblyscript/asc';
 import { build } from 'esbuild';
 import fs from 'node:fs';
+import { esbuildReactCompiler } from './tools/reactCompiler.ts';
 
 const OUT_DIR = 'out';
 const PAGES = ['overlay', 'region'];
@@ -40,6 +41,7 @@ await build({
   entryPoints: ['src/renderer/overlay/index.tsx', 'src/renderer/region/index.ts'],
   outbase: 'src/renderer',
   platform: 'browser',
+  plugins: [esbuildReactCompiler],
   jsx: 'automatic',
   minify: true,
   define: { 'process.env.NODE_ENV': '"production"' },

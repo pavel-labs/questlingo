@@ -10,7 +10,7 @@ export interface SliderProps extends InputProps<number> {
   format?: (value: number) => string;
 }
 
-export function Slider({ label, value, onChange, format = String, ...range }: SliderProps) {
+export function Slider({ label, value, onChange, format, ...range }: SliderProps) {
   const id = useId();
   return (
     <Field label={label} htmlFor={id}>
@@ -21,7 +21,7 @@ export function Slider({ label, value, onChange, format = String, ...range }: Sl
         onChange={(event) => onChange(Number(event.target.value))}
         {...range}
       />
-      <output className={styles.value}>{format(value)}</output>
+      <output className={styles.value}>{format ? format(value) : value}</output>
     </Field>
   );
 }

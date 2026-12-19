@@ -1,11 +1,9 @@
-import { createContext, useContext, useMemo, type ReactNode } from 'react';
+import { createContext, use, type ReactNode } from 'react';
 import type { Settings } from '#shared/settings';
-
-export type UpdateSettings = (patch: Partial<Settings>) => void;
 
 interface SettingsContextValue {
   settings: Settings;
-  update: UpdateSettings;
+  update: (patch: Partial<Settings>) => void;
 }
 
 const SettingsContext = createContext<SettingsContextValue | null>(null);
@@ -15,12 +13,11 @@ interface Props extends SettingsContextValue {
 }
 
 export function SettingsProvider({ settings, update, children }: Props) {
-  const value = useMemo(() => ({ settings, update }), [settings, update]);
-  return <SettingsContext value={value}>{children}</SettingsContext>;
+  return <SettingsContext value={{ settings, update }}>{children}</SettingsContext>;
 }
 
 export function useSettings() {
-  const context = useContext(SettingsContext);
+  const context = use(SettingsContext);
   if (!context) throw new Error('useSettings has to be used inside SettingsProvider');
   return context;
 }

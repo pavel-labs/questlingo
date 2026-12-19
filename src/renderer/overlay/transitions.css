@@ -1,0 +1,49 @@
+@keyframes appear {
+  from {
+    opacity: 0;
+    translate: var(--shift);
+  }
+}
+@keyframes disappear {
+  to {
+    opacity: 0;
+    translate: var(--shift);
+  }
+}
+
+/* The window stays clickable while something moves */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(*) {
+  animation-duration: 150ms;
+}
+
+::view-transition-new(.from-left),
+::view-transition-new(.from-right),
+::view-transition-new(.from-below) {
+  animation: 150ms ease-out both appear;
+}
+::view-transition-old(.to-left),
+::view-transition-old(.to-right) {
+  animation: 100ms ease-in both disappear;
+}
+::view-transition-new(.from-left),
+::view-transition-old(.to-left) {
+  --shift: -24px 0;
+}
+::view-transition-new(.from-right),
+::view-transition-old(.to-right) {
+  --shift: 24px 0;
+}
+::view-transition-new(.from-below) {
+  --shift: 0 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

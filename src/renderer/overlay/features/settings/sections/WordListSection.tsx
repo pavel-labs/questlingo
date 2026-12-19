@@ -13,7 +13,8 @@ export function WordListSection({ name }: Props) {
   const t = useT();
   const id = useId();
   const { settings, update } = useSettings();
-  const { lang, [name]: lists } = settings;
+  const { lang } = settings;
+  const lists = settings[name];
 
   return (
     <Section title={t(`settings.${name}`)}>

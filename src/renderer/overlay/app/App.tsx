@@ -1,4 +1,4 @@
-import { useCallback, useReducer, type CSSProperties } from 'react';
+import { addTransitionType, startTransition, useReducer, type CSSProperties } from 'react';
 import type { AppInfo } from '#shared/ipc';
 import type { Settings } from '#shared/settings';
 import { I18nProvider } from '../context/I18nContext';
@@ -10,8 +10,9 @@ import { useOverlayEvent } from '../lib/useOverlayEvent';
 import styles from './App.module.css';
 import { Footer } from './Footer';
 import { Header } from './Header';
+import { Panel } from './Panel';
 import { useAppInfo } from './useAppInfo';
-import { viewReducer, type View } from './view';
+import { viewReducer, type PanelName, type View } from './view';
 
 function getInitialView({ game, folder, regions }: Settings): View {
   const isConfigured = game === 'eq2' ? folder : regions[`${game}.dialog`];
@@ -22,9 +23,15 @@ export function App({ info }: { info: AppInfo }) {
   const { settings, updateSettings, status, newVersion } = useAppInfo(info);
   const [{ panel, isLocked }, dispatch] = useReducer(viewReducer, info.settings, getInitialView);
 
-  const showMessages = useCallback(() => dispatch({ type: 'showMessages' }), []);
-  const messages = useMessages(settings, showMessages);
+  const messages = useMessages(settings, () => dispatch({ type: 'showPanel', panel: 'messages' }));
   useOverlayEvent('locked', (locked) => dispatch({ type: 'setLocked', isLocked: locked }));
+
+  function switchPanel(next: PanelName) {
+    startTransition(() => {
+      addTransitionType(next === 'settings' ? 'openSettings' : 'closeSettings');
+      dispatch({ type: 'showPanel', panel: next });
+    });
+  }
 
   const style = { '--font-size': `${settings.fontSize}px` } as CSSProperties;
 
@@ -32,18 +39,14 @@ export function App({ info }: { info: AppInfo }) {
     <I18nProvider language={settings.uiLang}>
       <SettingsProvider settings={settings} update={updateSettings}>
         <div className={styles.app} style={style}>
-          {!isLocked && (
-            <Header
-              isSettingsOpen={panel === 'settings'}
-              onToggleSettings={() => dispatch({ type: 'toggleSettings' })}
-            />
-          )}
+          {!isLocked && <Header panel={panel} onSwitchPanel={switchPanel} />}
           <main className={styles.content}>
-            {panel === 'settings' ? (
-              <SettingsPanel version={info.version} onClose={showMessages} />
-            ) : (
+            <Panel name="messages" current={panel}>
               <MessageList messages={messages} isLocked={isLocked} />
-            )}
+            </Panel>
+            <Panel name="settings" current={panel}>
+              <SettingsPanel version={info.version} onClose={() => switchPanel('messages')} />
+            </Panel>
           </main>
           {!isLocked && <Footer status={status} newVersion={newVersion} />}
         </div>

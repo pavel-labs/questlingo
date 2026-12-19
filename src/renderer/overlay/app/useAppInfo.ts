@@ -1,6 +1,6 @@
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import type { AppInfo } from '#shared/ipc';
-import type { UpdateSettings } from '../context/SettingsContext';
+import type { Settings } from '#shared/settings';
 import { api } from '../lib/api';
 import { useOverlayEvent } from '../lib/useOverlayEvent';
 
@@ -14,10 +14,10 @@ export function useAppInfo(initial: AppInfo) {
   useOverlayEvent('status', setStatus);
   useOverlayEvent('updateReady', setNewVersion);
 
-  const updateSettings: UpdateSettings = useCallback((patch) => {
+  function updateSettings(patch: Partial<Settings>) {
     setSettings((current) => ({ ...current, ...patch }));
     api.updateSettings(patch);
-  }, []);
+  }
 
   return { settings, updateSettings, status, newVersion };
 }

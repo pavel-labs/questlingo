@@ -63,6 +63,16 @@ describe('App', () => {
     expect(screen.getByText('Cześć!')).toBeTruthy();
   });
 
+  it('keeps the open editor while the settings are shown', async () => {
+    renderApp();
+    send();
+    await userEvent.click(screen.getByRole('button', { name: 'Guard Bo' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Settings' }));
+    expect(screen.queryByRole('combobox', { name: 'Character' })).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Done' }));
+    expect(screen.getByRole('combobox', { name: 'Character' })).toBeTruthy();
+  });
+
   it('leaves nothing to click on when the window is locked', () => {
     renderApp();
     send();
@@ -86,11 +96,11 @@ describe('ErrorBoundary', () => {
       throw new Error('broken');
     };
     render(
-      <ErrorBoundary t={(key) => key}>
+      <ErrorBoundary>
         <Broken />
       </ErrorBoundary>,
     );
-    expect(screen.getByRole('alert').textContent).toContain('crash');
-    expect(screen.getByRole('button', { name: 'reload' })).toBeTruthy();
+    expect(screen.getByRole('alert').textContent).toContain('went wrong');
+    expect(screen.getByRole('button', { name: 'Reload' })).toBeTruthy();
   });
 });

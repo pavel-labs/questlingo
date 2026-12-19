@@ -1,20 +1,23 @@
-import { StrictMode } from 'react';
+import { StrictMode, Suspense, use } from 'react';
 import { createRoot } from 'react-dom/client';
-import { getT } from '#shared/i18n';
 import { App } from './app/App';
 import { ErrorBoundary } from './app/ErrorBoundary';
 import './global.css';
 import { api } from './lib/api';
+import './transitions.css';
 
-async function start() {
-  const info = await api.init();
-  createRoot(document.getElementById('root')!).render(
-    <StrictMode>
-      <ErrorBoundary t={getT(info.settings.uiLang)}>
-        <App info={info} />
-      </ErrorBoundary>
-    </StrictMode>,
-  );
+const infoPromise = api.init();
+
+function Root() {
+  return <App info={use(infoPromise)} />;
 }
 
-start();
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <ErrorBoundary>
+      <Suspense>
+        <Root />
+      </Suspense>
+    </ErrorBoundary>
+  </StrictMode>,
+);

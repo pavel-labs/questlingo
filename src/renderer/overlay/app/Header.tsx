@@ -4,16 +4,18 @@ import { useSettings } from '../context/SettingsContext';
 import { stopSpeech } from '../features/speech/speech';
 import { api } from '../lib/api';
 import styles from './Header.module.css';
+import type { PanelName } from './view';
 
 interface Props {
-  isSettingsOpen: boolean;
-  onToggleSettings: () => void;
+  panel: PanelName;
+  onSwitchPanel: (panel: PanelName) => void;
 }
 
-export function Header({ isSettingsOpen, onToggleSettings }: Props) {
+export function Header({ panel, onSwitchPanel }: Props) {
   const t = useT();
   const { settings, update } = useSettings();
   const { muted } = settings;
+  const isSettingsOpen = panel === 'settings';
 
   function toggleMuted() {
     if (!muted) stopSpeech();
@@ -29,7 +31,11 @@ export function Header({ isSettingsOpen, onToggleSettings }: Props) {
       <Button variant="ghost" onClick={toggleMuted}>
         {t(muted ? 'soundOff' : 'soundOn')}
       </Button>
-      <Button variant="ghost" aria-expanded={isSettingsOpen} onClick={onToggleSettings}>
+      <Button
+        variant="ghost"
+        aria-expanded={isSettingsOpen}
+        onClick={() => onSwitchPanel(isSettingsOpen ? 'messages' : 'settings')}
+      >
         {t(isSettingsOpen ? 'ready' : 'settings')}
       </Button>
       <Button variant="ghost" aria-label={t('close')} onClick={() => api.quit()}>
