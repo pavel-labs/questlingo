@@ -1,9 +1,10 @@
 import path from 'node:path';
 // @ts-expect-error the package has no type definitions
 import sherpa from 'sherpa-onnx-node';
-import type { Language, Speech } from '../../shared';
-import { getSpokenText } from './spokenText';
-import { addStressedWords } from './stress';
+import type { Language } from '#shared/languages';
+import type { Speech } from '#shared/messages';
+import { getSpokenText } from './pronunciation/spokenText';
+import { addStressedWords } from './pronunciation/stress';
 
 interface OfflineTts {
   generate(options: {

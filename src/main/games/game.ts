@@ -1,16 +1,18 @@
-import type { TFunction, TranslationKey, TranslationParams } from '../../i18n';
-import type { MessageSource, Settings } from '../../shared';
-import type { Overlay } from '../overlay';
-import type { Picture } from '../picture';
-import type { SeenQuests } from '../seenQuests';
+import type { TFunction } from '#shared/i18n';
+import type { Settings } from '#shared/settings';
+import type { ShowMessage } from '../messages';
+import type { Picture } from '../screen/picture';
+import type { SetStatus } from '../status';
+import type { SeenQuests } from '../storage/seenQuests';
+import type { Overlay } from '../windows/overlay';
 
 export interface GameOptions {
   settings: Settings;
   overlay: Overlay;
   seenQuests: SeenQuests;
   t: TFunction;
-  onStatus: (key: TranslationKey, params?: TranslationParams, error?: unknown) => void;
-  onMessage: (source: MessageSource, paragraphs: string[], replies?: string[]) => Promise<boolean>;
+  setStatus: SetStatus;
+  showMessage: ShowMessage;
 }
 
 export interface GameReader {

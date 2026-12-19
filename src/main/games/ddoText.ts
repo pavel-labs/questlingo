@@ -1,4 +1,10 @@
-import { fixCapitals, formatName, isUpperCase, joinLines, mergeSplitSentences } from '../../text';
+import {
+  fixCapitals,
+  formatName,
+  isUpperCase,
+  joinLines,
+  mergeSplitSentences,
+} from '../text/format';
 
 const REPLY_GAP = 1.6;
 const FULL_LINE_SHARE = 0.75;

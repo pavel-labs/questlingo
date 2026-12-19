@@ -1,4 +1,4 @@
-import type { Gender } from '../../voices';
+import type { Gender } from '#shared/voices';
 import { capitalize } from './replace';
 
 // Gestures, sounds and remarks: "*looks at you* Who sent you?", "(Leave) I have to go."
@@ -33,7 +33,7 @@ export function describeGesture(gesture: string, gender: Gender): string | null 
   const text = gesture.replace(/[.!]+$/, '').toLowerCase();
   const [verb] = text.split(' ');
   const pronoun = gender === 'male' ? 'He' : 'She';
-  if (/ing$/.test(verb)) return `${pronoun} is ${text}.`;
+  if (verb.endsWith('ing')) return `${pronoun} is ${text}.`;
   if (GESTURES.test(text)) return `${pronoun} ${text.replace(/y$/, 'ie')}s.`;
   return /[^s]s$/.test(verb) ? `${pronoun} ${text}.` : null;
 }

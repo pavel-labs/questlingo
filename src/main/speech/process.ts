@@ -1,4 +1,4 @@
-import type { Speech } from '../../shared';
+import type { Speech } from '#shared/messages';
 import { synthesize, type SynthesisOptions } from './synthesizer';
 
 export interface SpeechRequest extends SynthesisOptions {

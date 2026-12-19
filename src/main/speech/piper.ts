@@ -1,16 +1,15 @@
 import { utilityProcess, type UtilityProcess } from 'electron';
 import path from 'node:path';
-import { AppError, type TranslationKey, type TranslationParams } from '../../i18n';
-import type { Speech } from '../../shared';
-import { PIPER_VOICES, type PiperVoice } from '../../voices';
+import { AppError } from '#shared/i18n';
+import type { Speech } from '#shared/messages';
+import { PIPER_VOICES, type PiperVoice } from '#shared/voices';
 import { installArchive, isInstalled } from '../downloads';
+import type { SetStatus } from '../status';
 import { getPiperArchive } from './piperModels';
 import type { SpeechRequest, SpeechResponse } from './process';
 
 // Every language has a way to read this
 const WARM_UP_TEXT = '1, 2, 3.';
-
-type OnStatus = (key: TranslationKey, params?: TranslationParams, error?: unknown) => void;
 
 interface PendingRequest {
   resolve: (speech: Speech | null) => void;
@@ -34,7 +33,7 @@ export class Piper {
 
   constructor(
     private voicesFolder: string,
-    private onStatus: OnStatus,
+    private setStatus: SetStatus,
   ) {}
 
   // Uses the first voice that is already installed and downloads the one that was asked for
@@ -50,7 +49,7 @@ export class Piper {
     try {
       return await this.request({ folder: this.getFolder(model), model, speakerId, text, speed });
     } catch (error) {
-      this.onStatus('status.voiceError', {}, error);
+      this.setStatus('status.voiceError', {}, error);
       return null;
     }
   }
@@ -92,11 +91,11 @@ export class Piper {
   private async download({ model, name }: PiperVoice) {
     try {
       await installArchive(getPiperArchive(model), this.getFolder(model), (n) =>
-        this.onStatus('status.voiceDownloading', { name, n }),
+        this.setStatus('status.voiceDownloading', { name, n }),
       );
-      this.onStatus('status.voiceReady', { name });
+      this.setStatus('status.voiceReady', { name });
     } catch (error) {
-      this.onStatus('status.voiceError', {}, error);
+      this.setStatus('status.voiceError', {}, error);
     } finally {
       this.installs.delete(model);
     }

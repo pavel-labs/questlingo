@@ -6,7 +6,7 @@ import { pipeline } from 'node:stream/promises';
 import { createGunzip } from 'node:zlib';
 import { extract } from 'tar';
 import unbzip2 from 'unbzip2-stream';
-import { AppError } from '../i18n';
+import { AppError } from '#shared/i18n';
 import { sleep } from './utils';
 
 // Written last, so a folder without it is the result of an interrupted download

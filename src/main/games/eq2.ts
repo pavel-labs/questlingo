@@ -1,10 +1,10 @@
 import path from 'node:path';
-import { compareQuests, looksLikeQuest, mergeQuest } from '../../text';
-import { getFingerprint, isSameImage } from '../fingerprint';
-import { recognize } from '../ocr';
-import { WatchedArea } from '../watchedArea';
+import { recognize } from '../ocr/ocr';
+import { getFingerprint, isSameImage } from '../screen/fingerprint';
+import type { Picture } from '../screen/picture';
+import { WatchedArea } from '../screen/watchedArea';
+import { compareQuests, looksLikeQuest, mergeQuest } from '../text/compare';
 import { LogWatcher, parseLine } from './eq2Log';
-import type { Picture } from '../picture';
 import type { GameOptions, GameReader } from './game';
 
 // NPC lines come from the chat log, new quests from the screen
@@ -14,28 +14,28 @@ export class Eq2Reader implements GameReader {
   private lastOffer = '';
 
   constructor(private options: GameOptions) {
-    const { overlay, onStatus } = options;
-    this.offerArea = new WatchedArea({ overlay, onStatus, getFingerprint, isSame: isSameImage });
+    const { overlay, setStatus } = options;
+    this.offerArea = new WatchedArea({ overlay, setStatus, getFingerprint, isSame: isSameImage });
   }
 
   start() {
-    const { settings, onStatus } = this.options;
+    const { settings, setStatus } = this.options;
     this.stop();
 
     if (!settings.folder) {
-      onStatus('status.chooseFolder');
+      setStatus('status.chooseFolder');
       return;
     }
     this.logWatcher = new LogWatcher(settings.folder, {
       onLine: (line) => this.handleLine(line),
       onFileChange: (file) => {
         if (file) {
-          onStatus('status.watching', { file: path.basename(file) });
+          setStatus('status.watching', { file: path.basename(file) });
         } else {
-          onStatus('status.noLog');
+          setStatus('status.noLog');
         }
       },
-      onError: (error) => onStatus('status.logError', {}, error),
+      onError: (error) => setStatus('status.logError', {}, error),
     });
     this.logWatcher.start();
   }
@@ -46,7 +46,7 @@ export class Eq2Reader implements GameReader {
   }
 
   async checkScreen() {
-    const { settings, seenQuests, t, onMessage } = this.options;
+    const { settings, seenQuests, t, showMessage } = this.options;
     const region = settings.regions['eq2.offer'];
     const newOffer = region && (await this.offerArea.getChange(region));
     if (!newOffer) return;
@@ -61,7 +61,7 @@ export class Eq2Reader implements GameReader {
 
     this.lastOffer = mergeQuest(this.lastOffer, change);
     seenQuests.add(text);
-    onMessage(
+    showMessage(
       { kind: 'quest', speaker: t('newQuestTitle'), priority: 'normal' },
       change.paragraphs,
     );
@@ -76,6 +76,6 @@ export class Eq2Reader implements GameReader {
     const npcLine = parseLine(line, this.options.settings.nearby);
     if (!npcLine) return;
     const { speaker, text } = npcLine;
-    this.options.onMessage({ kind: 'npc', speaker, priority: 'normal' }, [text]);
+    this.options.showMessage({ kind: 'npc', speaker, priority: 'normal' }, [text]);
   }
 }

@@ -2,16 +2,18 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { LANGUAGES, type Language } from '#shared/languages';
+import { getDefaultNarrator, getPiperVoices } from '#shared/voices';
 import { installArchive } from '../../src/main/downloads';
 import { getPiperArchive } from '../../src/main/speech/piperModels';
 import { synthesize } from '../../src/main/speech/synthesizer';
-import { Bergamot } from '../../src/main/translation/bergamot';
-import { LocalModel } from '../../src/main/translation/localModel';
-import { installModel } from '../../src/main/translation/models';
+import { TranslationCache } from '../../src/main/translation/cache';
+import { Bergamot } from '../../src/main/translation/engines/bergamot';
+import { LocalModel } from '../../src/main/translation/engines/localModel';
+import { installModel } from '../../src/main/translation/engines/models';
+import { OllamaClient } from '../../src/main/translation/engines/ollama';
 import { Translator } from '../../src/main/translation/translator';
-import { LANGUAGES, type Language } from '../../src/shared';
-import { getDefaultNarrator, getPiperVoices } from '../../src/voices';
-import { dictionary } from '../dictionary';
+import { dictionary } from '../spelling/dictionary';
 
 const TIMEOUT = 10 * 60 * 1000;
 
@@ -38,14 +40,14 @@ function createTranslator(lang: Language) {
     ollamaGpu: false,
   } as const;
   const cacheDir = fs.mkdtempSync(path.join(dataDir, 'cache-'));
-  return new Translator(
-    cacheDir,
+  return new Translator({
     settings,
-    () => {},
-    new DirectModel(),
-    undefined,
-    (word) => dictionary.has(word),
-  );
+    cache: new TranslationCache(path.join(cacheDir, 'translations.json')),
+    setStatus: () => {},
+    localModel: new DirectModel(),
+    ollama: new OllamaClient(),
+    isWord: (word) => dictionary.has(word),
+  });
 }
 
 const QUEST = 'I was waiting for you, hero! Kill the old drake and bring me its head.';

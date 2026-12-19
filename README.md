@@ -93,12 +93,23 @@ Requires Node.js 22.
 ```sh
 npm install
 npm start
-npm test
+npm run check       # types, linter, formatting and tests
 npm run test:model  # downloads real models and voices, about 1 GB
 npm run dist        # Windows installer
 ```
 
-Every game has its own file in `src/main/games`. To add a game, implement `GameReader` there and add it to `GAMES` in `src/shared.ts`, the type checker will point to the rest.
+| Folder         | What is inside                                                               |
+| -------------- | ---------------------------------------------------------------------------- |
+| `src/main`     | The main process: reads the screen and the log, translates, makes the speech |
+| `src/renderer` | The pages: the overlay window and the selection of an area                   |
+| `src/preload`  | The bridges between them, one for each page                                  |
+| `src/shared`   | Types, languages, voices and texts of the interface that both sides use      |
+| `src/wasm`     | The fast part of the translation engine, in AssemblyScript                   |
+
+- `src/main/app.ts` creates all the parts of the app and connects them.
+- `src/shared/ipc.ts` lists everything that the pages can ask the main process to do.
+- Every game has its own file in `src/main/games`. To add a game, implement `GameReader` there and add it to `GAMES` in `src/shared/games.ts`, the type checker will point to the rest.
+- A translation engine implements `TranslationEngine`, see `src/main/translation/engines`.
 
 To publish a release, run the `release` workflow and choose the version bump. Only the repository owner can run it.
 

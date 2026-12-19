@@ -3,6 +3,7 @@ import { build } from 'esbuild';
 import fs from 'node:fs';
 
 const OUT_DIR = 'out';
+const PAGES = ['overlay', 'region'];
 const TESSDATA = 'node_modules/@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz';
 const DICTIONARIES = 'node_modules/spellchecker-wasm/lib';
 
@@ -13,8 +14,8 @@ fs.rmSync(OUT_DIR, { recursive: true, force: true });
 await build({
   ...common,
   entryPoints: {
-    main: 'src/main/main.ts',
-    translationWorker: 'src/main/translation/worker.ts',
+    main: 'src/main/index.ts',
+    translationWorker: 'src/main/translation/engines/worker.ts',
     speechProcess: 'src/main/speech/process.ts',
   },
   outExtension: { '.js': '.mjs' },
@@ -26,7 +27,8 @@ await build({
 
 await build({
   ...common,
-  entryPoints: ['src/main/preload.ts'],
+  entryPoints: PAGES.map((page) => `src/preload/${page}.ts`),
+  outdir: `${OUT_DIR}/preload`,
   outExtension: { '.js': '.cjs' },
   platform: 'node',
   format: 'cjs',
@@ -35,7 +37,8 @@ await build({
 
 await build({
   ...common,
-  entryPoints: { ui: 'src/ui/index.tsx', region: 'src/ui/region.ts' },
+  entryPoints: ['src/renderer/overlay/index.tsx', 'src/renderer/region/index.ts'],
+  outbase: 'src/renderer',
   platform: 'browser',
   jsx: 'automatic',
   minify: true,
@@ -44,17 +47,20 @@ await build({
 
 const { error, stderr } = await asc.main([
   'src/wasm/multiply.ts',
-  ...['--outFile', `${OUT_DIR}/multiply.wasm`],
-  ...['--runtime', 'stub'],
-  ...['--enable', 'relaxed-simd'],
+  '--outFile',
+  `${OUT_DIR}/multiply.wasm`,
+  '--runtime=stub',
+  '--enable=relaxed-simd',
   '--importMemory',
   '--noAssert',
   '-O3',
 ]);
 if (error) throw new Error(`${stderr}`);
 
-for (const file of ['index.html', 'region.html', 'style.css']) {
-  fs.copyFileSync(`src/ui/${file}`, `${OUT_DIR}/${file}`);
+for (const page of PAGES) {
+  for (const file of ['index.html', 'style.css']) {
+    fs.copyFileSync(`src/renderer/${page}/${file}`, `${OUT_DIR}/${page}/${file}`);
+  }
 }
 fs.mkdirSync(`${OUT_DIR}/tessdata`);
 fs.copyFileSync(TESSDATA, `${OUT_DIR}/tessdata/eng.traineddata.gz`);

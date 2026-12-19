@@ -1,14 +1,14 @@
-import { isRepeat } from '../../text';
+import { getConfidence, readLines, recognize } from '../ocr/ocr';
 import {
   findGoldLines,
   getWindowFingerprint,
   hasText,
   isolateText,
   isSameText,
-} from '../fingerprint';
-import { getConfidence, readLines, recognize } from '../ocr';
-import type { Picture } from '../picture';
-import { WatchedArea } from '../watchedArea';
+} from '../screen/fingerprint';
+import type { Picture } from '../screen/picture';
+import { WatchedArea } from '../screen/watchedArea';
+import { isRepeat } from '../text/compare';
 import { cleanJournal, getMasterLines, parseDialog } from './ddoText';
 import type { GameOptions, GameReader } from './game';
 
@@ -25,10 +25,10 @@ export class DdoReader implements GameReader {
   private masterLines: string[] = [];
 
   constructor(private options: GameOptions) {
-    const { overlay, onStatus } = options;
+    const { overlay, setStatus } = options;
     const areaOptions = {
       overlay,
-      onStatus,
+      setStatus,
       getFingerprint: getWindowFingerprint,
       isSame: isSameText,
     };
@@ -37,8 +37,8 @@ export class DdoReader implements GameReader {
   }
 
   start() {
-    const { settings, onStatus } = this.options;
-    onStatus(settings.regions['ddo.dialog'] ? 'status.watchingScreen' : 'status.chooseDialog');
+    const { settings, setStatus } = this.options;
+    setStatus(settings.regions['ddo.dialog'] ? 'status.watchingScreen' : 'status.chooseDialog');
   }
 
   stop() {}
@@ -54,7 +54,7 @@ export class DdoReader implements GameReader {
   }
 
   private async checkDialog() {
-    const { settings, onMessage } = this.options;
+    const { settings, showMessage } = this.options;
     const region = settings.regions['ddo.dialog'];
     const change = region && (await this.dialogArea.getChange(region));
     if (!change) return;
@@ -83,11 +83,11 @@ export class DdoReader implements GameReader {
     if (isRepeat(text, this.lastDialog)) return;
 
     this.lastDialog = text;
-    onMessage({ kind: 'npc', speaker, priority: 'high' }, paragraphs, replies);
+    showMessage({ kind: 'npc', speaker, priority: 'high' }, paragraphs, replies);
   }
 
   private async checkChat() {
-    const { settings, t, onMessage } = this.options;
+    const { settings, t, showMessage } = this.options;
     const region = settings.regions['ddo.chat'];
     const change = region && (await this.chatArea.getChange(region));
     if (!change || !hasText(change.fingerprint)) return;
@@ -100,6 +100,6 @@ export class DdoReader implements GameReader {
     if (newLines.length === 0) return;
 
     this.masterLines = [...this.masterLines, ...newLines].slice(-MAX_MASTER_LINES);
-    onMessage({ kind: 'quest', speaker: t('masterTitle'), priority: 'normal' }, newLines);
+    showMessage({ kind: 'quest', speaker: t('masterTitle'), priority: 'normal' }, newLines);
   }
 }

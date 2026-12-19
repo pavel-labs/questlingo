@@ -1,4 +1,4 @@
-import type { Game } from '../../shared';
+import type { Game } from '#shared/games';
 import { DdoReader } from './ddo';
 import { Eq2Reader } from './eq2';
 import type { GameOptions, GameReader } from './game';

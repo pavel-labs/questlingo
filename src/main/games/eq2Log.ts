@@ -42,7 +42,7 @@ export function findLatestLog(gameFolder: string): string | null {
 
   const logs = findLogs(root)
     .map((file) => ({ file, modified: fs.statSync(file).mtimeMs }))
-    .sort((a, b) => b.modified - a.modified);
+    .toSorted((a, b) => b.modified - a.modified);
 
   return logs[0]?.file ?? null;
 }

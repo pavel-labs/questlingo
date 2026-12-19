@@ -1,17 +1,10 @@
-import {
-  compareQuests,
-  fixCapitals,
-  formatName,
-  isRepeat,
-  isUpperCase,
-  looksLikeDialog,
-  mergeQuest,
-} from '../../text';
-import { getPageFingerprint, isSameText } from '../fingerprint';
-import { readLines, recognize } from '../ocr';
-import { captureRegion } from '../screen';
-import { WatchedArea } from '../watchedArea';
-import type { Picture } from '../picture';
+import { readLines, recognize } from '../ocr/ocr';
+import { captureRegion } from '../screen/capture';
+import { getPageFingerprint, isSameText } from '../screen/fingerprint';
+import type { Picture } from '../screen/picture';
+import { WatchedArea } from '../screen/watchedArea';
+import { compareQuests, isRepeat, looksLikeDialog, mergeQuest } from '../text/compare';
+import { fixCapitals, formatName, isUpperCase } from '../text/format';
 import type { GameOptions, GameReader } from './game';
 
 // Works with any game: reads everything that appears in the selected area
@@ -20,24 +13,24 @@ export class OtherGameReader implements GameReader {
   private lastDialog = '';
 
   constructor(private options: GameOptions) {
-    const { overlay, onStatus } = options;
+    const { overlay, setStatus } = options;
     this.dialogArea = new WatchedArea({
       overlay,
-      onStatus,
+      setStatus,
       getFingerprint: getPageFingerprint,
       isSame: isSameText,
     });
   }
 
   start() {
-    const { settings, onStatus } = this.options;
-    onStatus(settings.regions['other.dialog'] ? 'status.watchingScreen' : 'status.chooseDialog');
+    const { settings, setStatus } = this.options;
+    setStatus(settings.regions['other.dialog'] ? 'status.watchingScreen' : 'status.chooseDialog');
   }
 
   stop() {}
 
   async checkScreen() {
-    const { settings, t, onMessage } = this.options;
+    const { settings, t, showMessage } = this.options;
     const region = settings.regions['other.dialog'];
     const newDialog = region && (await this.dialogArea.getChange(region));
     if (!newDialog) return;
@@ -56,7 +49,7 @@ export class OtherGameReader implements GameReader {
     this.lastDialog = mergeQuest(this.lastDialog, change);
 
     const name = await this.readName();
-    onMessage(
+    showMessage(
       { kind: name ? 'npc' : 'quest', speaker: name || t('dialogTitle'), priority: 'high' },
       change.paragraphs.map(fixCapitals),
     );

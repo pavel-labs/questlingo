@@ -1,5 +1,6 @@
 import { globalShortcut } from 'electron';
-import type { HotkeyName } from '../shared';
+import type { HotkeyName, Settings } from '#shared/settings';
+import type { SetStatus } from './status';
 
 function register(accelerator: string, action: () => void) {
   try {
@@ -9,14 +10,24 @@ function register(accelerator: string, action: () => void) {
   }
 }
 
-export function registerHotkeys(
-  hotkeys: Record<HotkeyName, string>,
-  actions: Record<HotkeyName, () => void>,
-): string[] {
-  globalShortcut.unregisterAll();
+export class Hotkeys {
+  constructor(
+    private settings: Settings,
+    private actions: Record<HotkeyName, () => void>,
+    private setStatus: SetStatus,
+  ) {}
 
-  const names = Object.keys(actions) as HotkeyName[];
-  return names
-    .filter((name) => hotkeys[name] && !register(hotkeys[name], actions[name]))
-    .map((name) => hotkeys[name]);
+  start() {
+    this.stop();
+    const { hotkeys } = this.settings;
+    const names = Object.keys(this.actions) as HotkeyName[];
+    const taken = names
+      .filter((name) => hotkeys[name] && !register(hotkeys[name], this.actions[name]))
+      .map((name) => hotkeys[name]);
+    if (taken.length > 0) this.setStatus('status.keysBusy', { keys: taken.join(', ') });
+  }
+
+  stop() {
+    globalShortcut.unregisterAll();
+  }
 }

@@ -1,5 +1,5 @@
-import type { Language } from '../../shared';
-import type { Gender } from '../../voices';
+import type { Language } from '#shared/languages';
+import type { Gender } from '#shared/voices';
 import { capitalize } from './replace';
 
 // A lone sentence does not tell who speaks to whom, so the models mix formal and informal forms
@@ -57,9 +57,9 @@ function isTitle(text: string) {
 // "I", "Thexian" and "Captain Aldric" keep the capital letter, "Tell Captain Aldric" does not
 function decapitalize(sentence: string, isWord: IsWord) {
   const [first] = sentence.match(/^[a-z']+/i) ?? [''];
-  const isTitle =
+  const startsWithTitle =
     /^[A-Z][\w']* [A-Z]/.test(sentence) && !COMMANDS.test(sentence) && !COMMON_WORDS.test(sentence);
-  const keepsCase = isTitle || /^I\b/.test(sentence) || !isWord(first.toLowerCase());
+  const keepsCase = startsWithTitle || /^I\b/.test(sentence) || !isWord(first.toLowerCase());
   return keepsCase ? sentence : sentence[0].toLowerCase() + sentence.slice(1);
 }
 

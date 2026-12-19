@@ -12,7 +12,7 @@ export function parseGlossary(glossary: string): [string, string][] {
       .filter(([term, translation]) => term && translation)
       .map(([term, translation]): [string, string] => [term, translation])
       // "Qeynos Guard" has to be found before "Qeynos"
-      .sort(([a], [b]) => b.length - a.length)
+      .toSorted(([a], [b]) => b.length - a.length)
   );
 }
 
@@ -42,4 +42,13 @@ export function protectGlossary(text: string, glossary: [string, string][]): Pro
       return translation.replace(/XQ(\d+)/g, (_match, index) => translations[index - 1]);
     },
   };
+}
+
+export async function translateWithGlossary(
+  text: string,
+  glossary: string | undefined,
+  translate: (text: string) => Promise<string>,
+): Promise<string> {
+  const names = protectGlossary(text, parseGlossary(glossary ?? ''));
+  return names.restore(await translate(names.text)) ?? translate(text);
 }

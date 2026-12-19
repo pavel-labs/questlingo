@@ -7,11 +7,16 @@
   "private": true,
   "type": "module",
   "main": "out/main.mjs",
+  "imports": {
+    "#shared/*": "./src/shared/*.ts"
+  },
   "scripts": {
     "start": "npm run build && electron .",
     "build": "node build.mjs",
     "typecheck": "tsc --noEmit",
+    "lint": "oxlint",
     "format": "prettier --write .",
+    "check": "npm run typecheck && npm run lint && prettier --check . && npm test",
     "test": "vitest run --exclude test/integration",
     "test:model": "vitest run test/integration",
     "dist": "npm run build && electron-builder --win --x64 --publish never"
@@ -36,6 +41,7 @@
     "electron": "^38.0.0",
     "electron-builder": "^26.18.0",
     "esbuild": "^0.28.2",
+    "oxlint": "^1.98.0",
     "prettier": "^3.10.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

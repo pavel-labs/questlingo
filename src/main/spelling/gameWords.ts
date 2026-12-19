@@ -1,10 +1,10 @@
-import { DIALECT_WORDS } from '../translation/dialect';
+import { DIALECT_WORDS } from '../translation/english/dialect';
 import {
   AMBIGUOUS_NOUNS,
   LOCAL_AMBIGUOUS_NOUNS,
   LOCAL_NOUNS,
   NOUNS,
-} from '../translation/fantasyWords';
+} from '../translation/fantasy/fantasyWords';
 
 const CREATURES =
   'aviak drow ghast gnoll kobold lich manticore minotaur naga owlbear sarnak tiefling warg wyvern';

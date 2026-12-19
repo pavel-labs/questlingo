@@ -1,0 +1,63 @@
+import { desktopCapturer, screen, type Display, type NativeImage } from 'electron';
+import { AppError } from '#shared/i18n';
+import type { Rect, Region } from '#shared/regions';
+import { fromBitmap, type Picture } from './picture';
+
+function findDisplay(id: string): Display {
+  const display = screen.getAllDisplays().find((item) => String(item.id) === id);
+  return display ?? screen.getPrimaryDisplay();
+}
+
+async function takeScreenshot({ id, size, scaleFactor }: Display) {
+  const sources = await desktopCapturer.getSources({
+    types: ['screen'],
+    thumbnailSize: {
+      width: Math.round(size.width * scaleFactor),
+      height: Math.round(size.height * scaleFactor),
+    },
+  });
+  const source = sources.find((item) => item.display_id === String(id)) ?? sources[0];
+  if (!source || source.thumbnail.isEmpty()) throw new AppError('error.screen');
+  return source.thumbnail;
+}
+
+let screenshot: { displayId: number; image: Promise<NativeImage> } | null = null;
+
+// Areas that are checked at the same time share one screenshot
+export function captureDisplay(display: Display): Promise<NativeImage> {
+  if (screenshot?.displayId === display.id) return screenshot.image;
+
+  const current = {
+    displayId: display.id,
+    image: takeScreenshot(display).finally(() => {
+      if (screenshot === current) screenshot = null;
+    }),
+  };
+  screenshot = current;
+  return current.image;
+}
+
+export async function captureRegion(region: Region): Promise<Picture> {
+  const image = await captureDisplay(findDisplay(region.displayId));
+  const { width, height } = image.getSize();
+  const cropped = image.crop({
+    x: Math.round(region.x * width),
+    y: Math.round(region.y * height),
+    width: Math.max(1, Math.floor(region.w * width)),
+    height: Math.max(1, Math.floor(region.h * height)),
+  });
+  const size = cropped.getSize();
+  return fromBitmap(cropped.toBitmap(), size.width, size.height);
+}
+
+export function overlapsRegion(region: Region, rect: Rect): boolean {
+  const { bounds } = findDisplay(region.displayId);
+  const left = bounds.x + region.x * bounds.width;
+  const top = bounds.y + region.y * bounds.height;
+  const right = left + region.w * bounds.width;
+  const bottom = top + region.h * bounds.height;
+
+  return (
+    rect.x < right && rect.x + rect.width > left && rect.y < bottom && rect.y + rect.height > top
+  );
+}
