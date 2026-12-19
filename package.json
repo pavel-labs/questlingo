@@ -1,7 +1,7 @@
 {
   "name": "questlingo",
   "productName": "Questlingo",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Overlay that translates quests and NPC dialogue in games and reads them aloud",
   "author": "pavel-labs",
   "private": true,
