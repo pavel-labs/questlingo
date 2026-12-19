@@ -1,5 +1,6 @@
 import type { UiLanguage } from './i18n';
 import type { CustomRole } from './roles';
+import type { Gender } from './voices';
 
 export const LANGUAGES = {
   ru: { name: 'Русский', englishName: 'Russian' },
@@ -63,6 +64,7 @@ export interface Settings {
   opacity: number;
   showOriginal: boolean;
   bounds: Rect | null;
+  heroGender: Gender;
   engine: Engine;
   ollamaModel: string;
   ollamaGpu: boolean;
@@ -94,6 +96,7 @@ export const DEFAULT_SETTINGS: Settings = {
   opacity: 0.92,
   showOriginal: true,
   bounds: null,
+  heroGender: 'male',
   engine: 'local',
   ollamaModel: 'translategemma:4b',
   ollamaGpu: false,

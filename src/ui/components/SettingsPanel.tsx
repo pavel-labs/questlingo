@@ -139,6 +139,14 @@ export function SettingsPanel({ settings, version, onChange, onTest }: Props) {
 
       <Section title={t('settings.translation')}>
         <Select
+          label={t('settings.hero')}
+          options={[
+            { value: 'male', label: t('settings.heroMale') },
+            { value: 'female', label: t('settings.heroFemale') },
+          ]}
+          {...bind('heroGender')}
+        />
+        <Select
           label={t('settings.engine')}
           options={[
             { value: 'local', label: t('settings.engineLocal') },

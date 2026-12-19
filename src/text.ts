@@ -7,9 +7,26 @@ const REPEAT_SIMILARITY = 0.8;
 const MIN_DIALOG_WORDS = 2;
 const MAX_TITLE_WORDS = 6;
 
+// "Mr. Smith", "J. Smith" and "I... I saw it" continue after the dots
+const UNFINISHED =
+  /(?:(?<!\p{L})(?:mr|mrs|ms|dr|st|sgt|lt|capt|col|gen|vs)\.|(?<!\p{L})(?!i\.)\p{Lu}\.|^\P{L}*\p{L}+(?:\.{2,}|…))$/iu;
+
 export function splitSentences(text: string): string[] {
-  const sentences = text.match(/[^.!?]+(?:[.!?]+["']?|$)/g) ?? [text];
-  return sentences.map((sentence) => sentence.trim()).filter(Boolean);
+  const sentences: string[] = [];
+  const parts = text
+    .replace(/(\p{Ll}[.!?])(?=\p{Lu})/gu, '$1 ')
+    .trim()
+    .split(/(?<=[.!?…]["'»”)]?)\s+(?!\p{Ll})/u);
+
+  for (const part of parts) {
+    const previous = sentences.at(-1);
+    if (previous && UNFINISHED.test(previous)) {
+      sentences[sentences.length - 1] = `${previous} ${part}`;
+    } else if (part) {
+      sentences.push(part);
+    }
+  }
+  return sentences;
 }
 
 export function applyCorrections(text: string, corrections: string): string {
@@ -24,17 +41,13 @@ export function applyCorrections(text: string, corrections: string): string {
 }
 
 export function joinLines(lines: string[]): string {
-  return (
-    lines
-      .map((line) => line.trim())
-      .filter(Boolean)
-      .join('\n')
-      .replace(/([a-z])-\n([a-z])/g, '$1$2')
-      .replace(/\s+/g, ' ')
-      // Tesseract often reads a standalone "I" as "|"
-      .replace(/(^|\s)\|(?=\s|')/g, '$1I')
-      .trim()
-  );
+  return lines
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .join('\n')
+    .replace(/([a-z])-\n([a-z])/g, '$1$2')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 // Tesseract sometimes starts a new paragraph in the middle of a sentence
@@ -166,8 +179,8 @@ export function fixCapitals(text: string): string {
     return /[.!?]$/.test(title) ? title : `${title}.`;
   }
 
-  return splitSentences(text.toLowerCase())
-    .map((sentence) => sentence.replace(/[a-z]/, (letter) => letter.toUpperCase()))
-    .join(' ')
+  return text
+    .toLowerCase()
+    .replace(/(?:^|[.!?]["']? +)["']?[a-z]/g, (start) => start.toUpperCase())
     .replace(/\bi\b/g, 'I');
 }

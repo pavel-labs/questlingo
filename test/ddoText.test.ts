@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   cleanJournal,
-  fixPronoun,
   getMasterLines,
   parseDialog,
   type DialogLine,
@@ -15,10 +14,10 @@ describe('parseDialog', () => {
   it('separates the name, the text and the replies', () => {
     const dialog = parseDialog([
       line("MIRA D'ORIN", 20, false),
-      line('The bridge is broken, and 1 can', 60, true, 1),
+      line('The bridge is broken, and I can', 60, true, 1),
       line('not cross the river.', 82, true, 1),
       line('Will you help me?', 126, true, 2),
-      line('» Of course, 1 know a good', 170, false, 3),
+      line('» Of course, I know a good', 170, false, 3),
       line('carpenter.', 192, false, 3),
       line('Not today.', 225, false, 3),
     ]);
@@ -39,18 +38,6 @@ describe('parseDialog', () => {
     expect(parseDialog([line('Some golden text', 20, true)])).toBeNull();
     expect(parseDialog([line('INVENTORY', 20, false), line('Sort', 60, false)])).toBeNull();
     expect(parseDialog([])).toBeNull();
-  });
-});
-
-describe('fixPronoun', () => {
-  it('turns a misread 1 into I', () => {
-    expect(fixPronoun("But 1 think 1'll stay. 1 must.")).toBe("But I think I'll stay. I must.");
-  });
-
-  it('keeps real numbers', () => {
-    for (const text of ['It costs 1 gold.', 'Reach level 1 first.', '1 of them, 10 left', '0/1']) {
-      expect(fixPronoun(text)).toBe(text);
-    }
   });
 });
 

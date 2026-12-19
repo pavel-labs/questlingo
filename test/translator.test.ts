@@ -5,20 +5,25 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { getErrorMessage, getT } from '../src/i18n';
+import type { People } from '../src/main/translation/frame';
 import { OllamaClient } from '../src/main/translation/ollama';
 import { LocalModel } from '../src/main/translation/localModel';
 import { Translator } from '../src/main/translation/translator';
 import type { Engine, Language } from '../src/shared';
 
 const t = getT('en');
+const PEOPLE: People = { speaker: 'male', listener: 'male' };
 
 class FakeLocalModel extends LocalModel {
-  constructor() {
+  inputs: string[] = [];
+
+  constructor(private translations: Record<string, string> = {}) {
     super('', () => {});
   }
 
-  async translate(text: string, lang: Language) {
-    return `${lang}: ${text}`;
+  async translate(text: string) {
+    this.inputs.push(text);
+    return this.translations[text] ?? `[${text}]`;
   }
 }
 
@@ -62,6 +67,7 @@ interface Options {
   glossary?: string;
   engine?: Engine;
   url?: string;
+  localModel?: FakeLocalModel;
 }
 
 function setup({
@@ -71,6 +77,7 @@ function setup({
   url = baseUrl,
   glossary = '',
   engine = 'ollama',
+  localModel = new FakeLocalModel({ 'Hi.': 'Привет!' }),
 }: Options = {}) {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'questlingo-translator-'));
 
@@ -81,8 +88,9 @@ function setup({
     (key, params, error) => {
       statuses.push(t(key, error ? { error: getErrorMessage(error, t) } : params));
     },
-    new FakeLocalModel(),
+    localModel,
     new OllamaClient(url),
+    () => true,
   );
   return { translator, statuses };
 }
@@ -90,20 +98,20 @@ function setup({
 describe('Translator with Ollama', () => {
   it('caches translations', async () => {
     const { translator } = setup();
-    expect(await translator.translate('Hi.')).toBe('Привет.');
-    expect(await translator.translate('Hi.')).toBe('Привет.');
+    expect(await translator.translate('Hi.', PEOPLE)).toBe('Привет.');
+    expect(await translator.translate('Hi.', PEOPLE)).toBe('Привет.');
     expect(requests).toHaveLength(1);
   });
 
   it('runs on the CPU unless the GPU is enabled', async () => {
-    await setup().translator.translate('Hi.');
-    await setup({ gpu: true }).translator.translate('Hi.');
+    await setup().translator.translate('Hi.', PEOPLE);
+    await setup({ gpu: true }).translator.translate('Hi.', PEOPLE);
     expect(requests[0].options).toHaveProperty('num_gpu', 0);
     expect(requests[1].options).not.toHaveProperty('num_gpu');
   });
 
   it('asks for the selected language', async () => {
-    await setup({ lang: 'pl' }).translator.translate('Hi.');
+    await setup({ lang: 'pl' }).translator.translate('Hi.', PEOPLE);
     const { content } = requests[0].messages[0];
     expect(content).toContain('English (en) to Polish (pl)');
     expect(content).toMatch(/:\n\n\nHi\.$/);
@@ -111,13 +119,13 @@ describe('Translator with Ollama', () => {
 
   it('falls back to the local model when Ollama is not running', async () => {
     const { translator, statuses } = setup({ url: 'http://127.0.0.1:1' });
-    expect(await translator.translate('Hi.')).toBe('ru: Hi.');
+    expect(await translator.translate('Hi.', PEOPLE)).toBe('Привет!');
     expect(statuses.at(-1)).toContain('not running');
   });
 
   it('falls back to the local model when the Ollama model is missing', async () => {
     const { translator, statuses } = setup({ model: 'missing', lang: 'pl' });
-    expect(await translator.translate('Hi.')).toBe('pl: Hi.');
+    expect(await translator.translate('Hi.', PEOPLE)).toBe('Привет!');
     expect(statuses.at(-1)).toContain('not downloaded');
   });
 
@@ -134,14 +142,69 @@ describe('Translator with Ollama', () => {
 });
 
 describe('Translator with the local model', () => {
+  function setupLocal(translations: Record<string, string>, glossary = '') {
+    const localModel = new FakeLocalModel(translations);
+    const { translator } = setup({ engine: 'local', localModel, glossary });
+    return { translator, localModel };
+  }
+
+  it('tells the model who speaks to whom', async () => {
+    const { translator } = setupLocal({
+      'Anna said: "Bob, I know you."': 'Анна сказала: «Боб, я узнала тебя».',
+    });
+    const people: People = { speaker: 'female', listener: 'male' };
+    expect(await translator.translate('I know ye.', people)).toBe('Я узнала тебя.');
+  });
+
+  it('tries again when the translation is formal', async () => {
+    const { translator, localModel } = setupLocal({
+      'Ben said: "Bob, wait here!"': 'Бен сказал: «Боб, ждите здесь!»',
+      'Ben said to his son: "Bob, wait here!"': 'Бен сказал сыну: «Боб, жди здесь!»',
+    });
+    expect(await translator.translate('Wait here!', PEOPLE)).toBe('Жди здесь!');
+    expect(localModel.inputs).toHaveLength(2);
+  });
+
+  it('takes the meaning of a pronoun from the previous sentence', async () => {
+    const { translator } = setupLocal({
+      'Ben said: "Bob, take this map."': 'Бен сказал: «Боб, возьми эту карту».',
+      'Ben said: "Bob, take this map - keep it safe."':
+        'Бен сказал: «Боб, возьми эту карту - береги ее».',
+    });
+    expect(await translator.translate('Take this map. Keep it safe.', PEOPLE)).toBe(
+      'Возьми эту карту. Береги ее.',
+    );
+  });
+
+  it('translates the bare sentence when nothing else works', async () => {
+    const { translator } = setupLocal({ 'Wait here!': 'Жди здесь!' });
+    expect(await translator.translate('Wait here!', PEOPLE)).toBe('Жди здесь!');
+  });
+
+  it('keeps gestures and remarks apart from the speech', async () => {
+    const { translator } = setupLocal({
+      'He sighs.': 'Он вздыхает.',
+      'Ben said: "Bob, wait here!"': 'Бен сказал: «Боб, жди здесь!»',
+      'Ben said: "Bob, leave."': 'Бен сказал: «Боб, уйди».',
+    });
+    expect(await translator.translate('*sighs* Wait here!', PEOPLE)).toBe('*вздыхает* Жди здесь!');
+    expect(await translator.translate('(Leave) *hic* Wait here!', PEOPLE)).toBe(
+      '(Уйди) Жди здесь!',
+    );
+    expect(await translator.translate('(Wait here!)', PEOPLE)).toBe('(Жди здесь!)');
+  });
+
   it('inserts glossary names into the translation', async () => {
-    const { translator } = setup({ engine: 'local', glossary: 'Guard Bo = Стражник Бо' });
-    expect(await translator.translate('Ask Guard Bo.')).toBe('ru: Ask Стражник Бо.');
+    const { translator } = setupLocal(
+      { 'Ben said: "Bob, ask XQ1."': 'Бен сказал: «Боб, спроси XQ1».' },
+      'Guard Bo = Стражника Бо',
+    );
+    expect(await translator.translate('Ask Guard Bo.', PEOPLE)).toBe('Спроси Стражника Бо.');
   });
 
   it('translates again without the glossary when a name is lost', async () => {
     const { translator } = setup({ glossary: 'Guard Bo = Стражник Бо' });
-    expect(await translator.translate('Ask Guard Bo.')).toBe('Привет.');
+    expect(await translator.translate('Ask Guard Bo.', PEOPLE)).toBe('Привет.');
     expect(requests.map(({ messages }) => messages[0].content.split('\n').at(-1))).toEqual([
       'Ask XQ1.',
       'Ask Guard Bo.',

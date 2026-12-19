@@ -23,16 +23,6 @@ export interface ChatLine {
   right: number;
 }
 
-// The capital "I" of the dialog font looks like "1" to Tesseract
-export function fixPronoun(text: string): string {
-  return text
-    .replace(/\b1(?='(?:m|ll|ve|d)\b)/g, 'I')
-    .replace(
-      /(?<!\d[\s,.]|\b(?:level|part|chapter|tier|day)\s)\b1(?=\s(?!(?:gold|platinum|silver|copper|of|or|to|x|day|hour|minute)\b)[a-z])/gi,
-      'I',
-    );
-}
-
 function joinGroups(
   lines: DialogLine[],
   isContinued: (line: DialogLine, previous: DialogLine) => boolean,
@@ -45,7 +35,7 @@ function joinGroups(
       groups.push([line.text]);
     }
   }
-  return groups.map((group) => fixPronoun(joinLines(group)));
+  return groups.map(joinLines);
 }
 
 export function parseDialog(lines: DialogLine[]): Dialog | null {
@@ -97,7 +87,7 @@ export function getMasterLines(lines: ChatLine[], chatWidth: number): string[] {
 // Leaves only the title, the notes and the story, without buttons, names and places
 export function cleanJournal(paragraphs: string[]): string[] {
   return paragraphs
-    .map((paragraph) => fixPronoun(paragraph.replace(/\s*\[\w{2,8}\]/g, '')).trim())
+    .map((paragraph) => paragraph.replace(/\s*\[\w{2,8}\]/g, '').trim())
     .filter((paragraph) => !/^(?:LFG|Share|Abandon|Quest Details|)$/i.test(paragraph))
     .filter((paragraph) => !/^(?:Bestowed by|In|Contact):/.test(paragraph))
     .map((paragraph) => paragraph.replace(/^Adventure Notes:/, 'Note:'))

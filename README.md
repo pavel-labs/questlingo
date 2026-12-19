@@ -60,6 +60,10 @@ A narrator reads the quests and the Dungeon Master's lines, and every NPC has a 
 
 To change the voice or the character of an NPC, click their name in the list. The narrator is chosen in the settings.
 
+## Your character
+
+Set the gender of your character in the settings, many languages need it to choose the right endings. NPCs address the character informally: "du", "ty", "tú". The gender of an NPC is guessed from the name. If the guess is wrong, choose another voice for that NPC.
+
 ## Names and terms
 
 Put your own translations of names under "Names and terms" in the settings, one per line:
@@ -75,7 +79,7 @@ They are inserted as is, without changing the ending. Use "Translation correctio
 
 - If you move a game window, select its area again.
 - In Dungeons & Dragons Online the app recognizes NPC text by its golden color on a dark window.
-- The translation models are small and make mistakes, mostly with rare fantasy words.
+- The translation models are small and make mistakes, mostly with idioms and rare fantasy words.
 - Czech and Ukrainian have only one voice, so NPCs differ only in pitch and character.
 - There is no translation into Belarusian yet, only the interface.
 
@@ -103,7 +107,8 @@ To publish a release, run the `release` workflow and choose the version bump. On
 
 - [Firefox Translations](https://github.com/mozilla/translations) models and [Bergamot](https://github.com/browsermt/bergamot-translator), MPL 2.0
 - [Piper](https://github.com/rhasspy/piper) voices, run by [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx), Apache 2.0. The engine includes [eSpeak NG](https://github.com/espeak-ng/espeak-ng), GPL 3.0. Every voice has its own license, see `MODEL_CARD` in its folder.
-- [Tesseract.js](https://github.com/naptha/tesseract.js), Apache 2.0
+- [Tesseract.js](https://github.com/naptha/tesseract.js), Apache 2.0. Its mistakes are corrected with the word lists of [SymSpell](https://github.com/wolfgarbe/SymSpell), MIT
+- [eyo-kernel](https://github.com/e2yo/eyo-kernel) restores the letter "ё" for the Russian voices, MIT
 
 The code in this repository is licensed under [MIT](LICENSE).
 

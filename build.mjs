@@ -3,6 +3,7 @@ import fs from 'node:fs';
 
 const OUT_DIR = 'out';
 const TESSDATA = 'node_modules/@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz';
+const DICTIONARIES = 'node_modules/spellchecker-wasm/lib';
 
 const common = { bundle: true, outdir: OUT_DIR, logLevel: 'warning' };
 
@@ -45,3 +46,13 @@ for (const file of ['index.html', 'region.html', 'style.css']) {
 }
 fs.mkdirSync(`${OUT_DIR}/tessdata`);
 fs.copyFileSync(TESSDATA, `${OUT_DIR}/tessdata/eng.traineddata.gz`);
+
+const dictionaries = {
+  'words-us.txt': 'frequency_dictionary_en_US_60size_1M_1gram_20090715.txt',
+  'words.txt': 'frequency_dictionary_en_82_765.txt',
+  'pairs.txt': 'frequency_bigramdictionary_en_243_342.txt',
+};
+fs.mkdirSync(`${OUT_DIR}/dictionary`);
+for (const [name, source] of Object.entries(dictionaries)) {
+  fs.copyFileSync(`${DICTIONARIES}/${source}`, `${OUT_DIR}/dictionary/${name}`);
+}

@@ -41,18 +41,34 @@ const CHARACTER_WORDS: [Character, RegExp][] = [
   ['elder', /\b(elder|ancient|old|grandmother|grandfather|granny)\b/i],
 ];
 
-const FEMALE_TITLES =
-  /\b(lady|queen|princess|priestess|empress|duchess|baroness|countess|dame|mistress|madam|matron|mother|sister|grandmother|granny|aunt|witch|maiden|sorceress|enchantress)\b/i;
-const MALE_TITLES =
-  /\b(lord|king|prince|priest|emperor|duke|baron|count|sir|master|father|brother|grandfather|uncle|wizard|sorcerer)\b/i;
-const FEMALE_ENDINGS = /(a|elle|ette|ine|lyn|lynn|wyn|wen|iel|issa|beth)$/i;
+const FEMALE_WORDS =
+  /\b(lady|queen|princess|empress|duchess|baroness|countess|dame|mistress|madam|matron|mother|sister|grandmother|granny|aunt|wife|widow|daughter|maiden|girl|\w*woman|witch|hag|nun|nymph|dryad|fairy|harpy|banshee|barmaid|abbess|enchantress|goddess|hostess|huntress|priestess|seamstress|sorceress|waitress)\b/i;
+const MALE_WORDS =
+  /\b(lord|king|prince|priest|emperor|duke|baron|count|sir|master|father|brother|grandfather|uncle|husband|son|boy|\w*man|abbot|monk|wizard|sorcerer|god)\b/i;
+
+// "Innkeeper Olga Ironhand" is a woman because of "Olga"
+const OCCUPATIONS =
+  /^(?:(?:an?|the|acolyte|adept|alchemist|apprentice|archmage|armorer|banker|bartender|blacksmith|captain|carpenter|chef|commander|cook|corporal|doctor|dr\.|druid|elder|farmer|general|guard|guardian|healer|herald|high|hunter|innkeeper|inquisitor|jeweler|knight|lieutenant|librarian|magister|mayor|mender|merchant|miner|officer|old|overseer|paladin|private|professor|ranger|sage|scholar|scout|sergeant|shaman|smith|tailor|trader|trainer|warden|young) )+/i;
+const FEMALE_NAMES =
+  /^(?:agnes|alice|ann|anne|beatrice|carol|catherine|claire|constance|daisy|dorothy|eleanor|emily|esther|eve|faith|frances|grace|harriet|hazel|helen|holly|hope|iris|isabel|ivy|jane|janet|jennifer|jenny|jill|joan|joyce|judith|karen|kate|katherine|kathleen|lily|lucy|margaret|marian|marie|mary|maud|megan|mildred|miriam|molly|nancy|nell|nellie|pearl|peggy|penelope|poppy|rachel|rose|rosemary|rosie|ruby|ruth|sally|sarah|scarlett?|sophie|susan|trudy|violet|vivian|willow|winifred|zoe)$/i;
+const MALE_NAMES =
+  /^(?:antoine|constantine|daniel|ezra|gabriel|joshua|luca|nathaniel|nikita|valentine|vanya)$/i;
+const FEMALE_ENDINGS = /(a|anne|elle|ette|ine|lyn|lynn|wyn|wen|iel|issa|beth)$/i;
 
 const MISMATCHED_GENDER_PITCH: Record<Gender, number> = { female: 1.15, male: 0.85 };
 
 export function guessGender(name: string): Gender {
-  if (FEMALE_TITLES.test(name)) return 'female';
-  if (MALE_TITLES.test(name)) return 'male';
-  return FEMALE_ENDINGS.test(name) ? 'female' : 'male';
+  if (FEMALE_WORDS.test(name)) return 'female';
+  if (MALE_WORDS.test(name)) return 'male';
+
+  const [firstName] = name.replace(OCCUPATIONS, '').split(' ');
+  if (MALE_NAMES.test(firstName)) return 'male';
+  return FEMALE_NAMES.test(firstName) || FEMALE_ENDINGS.test(firstName) ? 'female' : 'male';
+}
+
+// A voice chosen by the player tells more than the name
+export function getGender(name: string, lang: Language, roles: Settings['roles']): Gender {
+  return findCustomVoice(name, lang, roles)?.gender ?? guessGender(name);
 }
 
 export function guessCharacter(name: string): Character {
@@ -79,12 +95,15 @@ function chooseVoice(name: string, lang: Language, gender: Gender): PiperVoice {
   return candidates[getHash(name) % candidates.length];
 }
 
+function findCustomVoice(name: string, lang: Language, roles: Settings['roles']) {
+  return getPiperVoices(lang).find(({ id }) => id === roles[name]?.voiceId);
+}
+
 export function getRole(name: string, lang: Language, roles: Settings['roles']): Role {
-  const custom = roles[name];
   const gender = guessGender(name);
-  const customVoice = getPiperVoices(lang).find(({ id }) => id === custom?.voiceId);
+  const customVoice = findCustomVoice(name, lang, roles);
   const voice = customVoice ?? chooseVoice(name, lang, gender);
-  const character = custom?.character ?? guessCharacter(name);
+  const character = roles[name]?.character ?? guessCharacter(name);
   const sound = CHARACTERS[character];
 
   // NPCs with the same voice still sound a little different

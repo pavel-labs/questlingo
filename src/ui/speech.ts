@@ -4,12 +4,19 @@ import { getRole } from '../roles';
 import { splitSentences } from '../text';
 import { findPiperVoice, getDefaultNarrator } from '../voices';
 import { api } from './api';
+import { getLoudnessGain, trimSilence } from './samples';
 
 const NARRATOR_RATE = 0.95;
 
-const TARGET_LOUDNESS = 0.09;
-const MAX_GAIN = 4;
+const SENTENCE_PAUSE = 0.35;
+const PARAGRAPH_PAUSE = 0.8;
 const ECHO_SECONDS = 1.6;
+
+interface Sentence {
+  text: string;
+  // seconds of silence before it
+  pause: number;
+}
 
 interface SpeechOptions {
   // in the order of preference, some of them may not be downloaded yet
@@ -44,19 +51,6 @@ export function useWindowsVoices(lang: Language) {
   return voices;
 }
 
-// Voices were recorded at different volumes, some are five times louder than others
-function getLoudnessGain(samples: Float32Array) {
-  let sum = 0;
-  let peak = 0;
-  for (const sample of samples) {
-    sum += sample * sample;
-    peak = Math.max(peak, Math.abs(sample));
-  }
-  const loudness = Math.sqrt(sum / samples.length);
-  if (loudness === 0) return 1;
-  return Math.min(TARGET_LOUDNESS / loudness, 1 / peak, MAX_GAIN);
-}
-
 // Fading noise makes the sound of a large stone hall
 function createEchoEffect() {
   const { sampleRate } = audioContext;
@@ -82,7 +76,8 @@ function connect(source: AudioNode, target: AudioNode, volume: number) {
   source.connect(gain).connect(target);
 }
 
-function playAudio({ samples, sampleRate }: Speech, { pitch, volume, echo }: SpeechOptions) {
+function playAudio(speech: Speech, pause: number, { rate, pitch, volume, echo }: SpeechOptions) {
+  const { samples, sampleRate } = trimSilence(speech);
   const buffer = audioContext.createBuffer(1, samples.length, sampleRate);
   buffer.copyToChannel(samples, 0);
 
@@ -100,7 +95,7 @@ function playAudio({ samples, sampleRate }: Speech, { pitch, volume, echo }: Spe
   return new Promise<void>((resolve) => {
     source.onended = () => resolve();
     stopCurrent = () => source.stop();
-    source.start();
+    source.start(audioContext.currentTime + pause / rate);
   });
 }
 
@@ -125,12 +120,25 @@ function playWithWindows(text: string, { windowsVoice, rate, pitch, volume }: Sp
   });
 }
 
-async function play(sentences: string[], options: SpeechOptions, currentSession: number) {
+function getSentences(text: string): Sentence[] {
+  const sentences = text.split('\n').flatMap((paragraph) =>
+    splitSentences(paragraph).map((sentence, index) => ({
+      text: sentence,
+      pause: index > 0 ? SENTENCE_PAUSE : PARAGRAPH_PAUSE,
+    })),
+  );
+  if (sentences.length > 0) sentences[0].pause = 0;
+  return sentences;
+}
+
+async function play(sentences: Sentence[], options: SpeechOptions, currentSession: number) {
   const { piperVoiceIds, rate, pitch } = options;
 
   // Raising the pitch also speeds up the playback, so the speech itself has to be slower
-  const synthesize = (text: string | undefined) =>
-    text && piperVoiceIds.length > 0 ? api.synthesize(piperVoiceIds, text, rate / pitch) : null;
+  const synthesize = (sentence: Sentence | undefined) =>
+    sentence && piperVoiceIds.length > 0
+      ? api.synthesize(piperVoiceIds, sentence.text, rate / pitch)
+      : null;
 
   let nextSpeech = currentSession === session ? synthesize(sentences[0]) : null;
   for (const [index, sentence] of sentences.entries()) {
@@ -139,9 +147,9 @@ async function play(sentences: string[], options: SpeechOptions, currentSession:
 
     nextSpeech = synthesize(sentences[index + 1]);
     if (speech) {
-      await playAudio(speech, options);
+      await playAudio(speech, sentence.pause, options);
     } else {
-      await playWithWindows(sentence, options);
+      await playWithWindows(sentence.text, options);
     }
   }
 }
@@ -199,7 +207,7 @@ export function speak(message: Message, settings: Settings) {
   if (!message.translation) return;
 
   const options = getSpeechOptions(message, settings);
-  const sentences = message.translation.split('\n').flatMap(splitSentences);
+  const sentences = getSentences(message.translation);
   const currentSession = session;
 
   queue = queue.then(() => play(sentences, options, currentSession)).catch(console.error);

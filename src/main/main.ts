@@ -15,6 +15,7 @@ import {
   type RegionName,
   type Settings,
 } from '../shared';
+import { getGender } from '../roles';
 import { applyCorrections } from '../text';
 import { findPiperVoice, getDefaultNarrator, getPiperVoices } from '../voices';
 import { registerHotkeys } from './hotkeys';
@@ -25,6 +26,7 @@ import { ScreenReader } from './screenReader';
 import { SeenQuests } from './seenQuests';
 import { SettingsStore } from './settings';
 import { getVoicesFolder, Piper } from './speech/piper';
+import type { People } from './translation/frame';
 import { Translator } from './translation/translator';
 import { installUpdate, startUpdater } from './updater';
 
@@ -36,6 +38,7 @@ const KEPT_ON_RESET: (keyof Settings)[] = [
   'lang',
   'uiLang',
   'regions',
+  'heroGender',
   'glossary',
   'corrections',
   'roles',
@@ -80,12 +83,14 @@ function startApp() {
   let nextMessageId = 1;
   let messageQueue: Promise<unknown> = Promise.resolve();
 
-  async function translateParagraphs(paragraphs: string[]) {
+  async function translateParagraphs(paragraphs: string[], people: People) {
     const corrections = settings.corrections[settings.lang] ?? '';
     try {
       const translated: string[] = [];
       for (const paragraph of paragraphs) {
-        translated.push(applyCorrections(await translator.translate(paragraph), corrections));
+        translated.push(
+          applyCorrections(await translator.translate(paragraph, people), corrections),
+        );
       }
       return translated;
     } catch (error) {
@@ -100,15 +105,21 @@ function startApp() {
     replies: string[] = [],
   ): Promise<boolean> {
     const result = messageQueue.then(async () => {
-      const { lang } = settings;
-      const translated = await translateParagraphs(paragraphs);
+      const { lang, heroGender, roles } = settings;
+      // The journal is written by the hero
+      const speaker = source.kind === 'quest' ? heroGender : getGender(source.speaker, lang, roles);
+
+      const translated = await translateParagraphs(paragraphs, { speaker, listener: heroGender });
+      const translatedReplies =
+        translated &&
+        (await translateParagraphs(replies, { speaker: heroGender, listener: speaker }));
       const message: Message = {
         ...source,
         id: nextMessageId++,
         text: paragraphs.join('\n'),
         lang,
         translation: translated && translated.join('\n'),
-        replies: translated ? ((await translateParagraphs(replies)) ?? replies) : replies,
+        replies: translatedReplies ?? replies,
       };
       overlay.send('message', message);
       return translated !== null;
