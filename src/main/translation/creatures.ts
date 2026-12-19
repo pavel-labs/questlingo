@@ -38,14 +38,6 @@ const CREATURES: Partial<Record<Language, Creatures>> = {
       [/kem$/i, 'kiem'],
     ],
   },
-  uk: {
-    goblin: 'гоблін',
-    names: { gnoll: 'гнол', kobold: 'кобольд', lich: 'ліч', ogre: 'огр', sarnak: 'сарнак' },
-    spelling: [
-      [/чи$/i, 'чі'],
-      [/чом$/i, 'чем'],
-    ],
-  },
 };
 
 const getPattern = (name: string) => new RegExp(`\\b${name}(?=(?:e?s)?\\b)`, 'gi');

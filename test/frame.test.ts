@@ -46,7 +46,6 @@ describe('removeFrame', () => {
     ['Emma řekla: „Bobe, jsi připraven?“', 'Are you ready?', 'Jsi připraven?'],
     ['Ben dijo: "¡Bob, lo hiciste!"', 'You did it!', '¡Lo hiciste!'],
     ['Ben sagte: „Bob, komm her!“', 'Come here!', 'Komm her!'],
-    ['Бобе, дай мені меч!', 'Give me the sword!', 'Дай мені меч!'],
   ])('%s', (translation, sentence, expected) => {
     expect(removeFrame(translation, sentence)).toBe(expected);
   });

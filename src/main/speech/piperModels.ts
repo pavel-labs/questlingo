@@ -21,7 +21,6 @@ const INTEGRITY: Record<string, string> = {
   'ru_RU-dmitri-medium': 'sha256-yG0IA3N94T1EGSP/Oz8wlIL6uNevPshZSZQoCeuaNmA=',
   'ru_RU-irina-medium': 'sha256-H8D1Tl4IT+KHwHkJ8vbgum2FeGTPgA46uAKGpOgjMAg=',
   'ru_RU-ruslan-medium': 'sha256-BpCxytAfhujbm6mIrySJi9wa93TiPLLka5xzAmm2/YM=',
-  'uk_UA-lada-x_low': 'sha256-eiIo8kkpnRkBbNbKFwv2kW+GZCMby9nmH0R7hhoDnPU=',
 };
 
 export function getPiperArchive(model: string): Download {

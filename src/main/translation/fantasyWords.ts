@@ -51,17 +51,6 @@ export const LOCAL_NOUNS: Partial<Record<Language, Words>> = {
     staff: 'scepter',
     tanner: 'leather worker',
   },
-  uk: {
-    flask: 'bottle',
-    halberd: 'long axe',
-    halfling: 'hobbit',
-    imp: 'little demon',
-    purse: 'wallet',
-    quest: 'task',
-    staff: 'scepter',
-    steed: 'horse',
-    wagon: 'cart',
-  },
   cs: {
     corruption: 'decay',
     coven: 'circle of witches',
@@ -120,7 +109,6 @@ export const AMBIGUOUS_NOUNS: Words = {
 export const LOCAL_AMBIGUOUS_NOUNS: Partial<Record<Language, Words>> = {
   ru: { chest: 'wooden chest', hollow: 'small valley', seal: 'royal seal' },
   pl: { chest: 'wooden chest', hide: 'pelt', hollow: 'small valley' },
-  uk: { hide: 'pelt', hollow: 'small valley', seal: 'royal seal' },
   cs: {
     chest: 'wooden chest',
     den: 'lair',
@@ -235,7 +223,6 @@ export const LOCAL_PHRASES: Partial<Record<Language, Rule[]>> = {
       'pulled out ',
     ],
   ],
-  uk: [DWARVEN, ORCISH, ...ARCANE, BUSINESS, GOLD, REWARD, SOUNDS, WARDEN],
   cs: [GOLD, ORCISH, [/\bbefore nightfall\b/gi, 'before dark']],
   es: [GNOMISH],
   fr: [GNOMISH],
@@ -245,7 +232,6 @@ export const LOCAL_PHRASES: Partial<Record<Language, Rule[]>> = {
 export const ADDED_WORDS: Partial<Record<Language, Record<string, RegExp>>> = {
   ru: { chest: /деревянн\p{L}+ (?=сундук)/giu, seal: /королевск\p{L}+ (?=печат)/giu },
   pl: { chest: /drewnian\p{L}+ (?=skrzy)/giu },
-  uk: { seal: /королівськ\p{L}+ (?=печат)/giu },
   cs: { chest: /dřevěn\p{L}+ (?=truhl)/giu, seal: /královsk\p{L}+ (?=peče)/giu },
   es: { chest: / del tesoro| de tesoros?/g },
   fr: { chest: / aux? trésors?/g },
@@ -319,39 +305,6 @@ export const CORRECTIONS: Partial<Record<Language, Correction[]>> = {
       'paczka paczki paczce paczkę paczką paczek',
       'wataha watahy watasze watahę watahą watah',
     ],
-  ],
-  uk: [
-    [
-      /\bring/i,
-      'ринг рингу рингом ринзі ринги рингів рингам рингами рингах',
-      'перстень персня перснем персні персні перснів персням перснями перснях',
-    ],
-    [
-      /\badventurer/i,
-      'авантюрист авантюриста авантюристу авантюристом авантюристі авантюристи авантюристів авантюристам авантюристами авантюристах',
-      'шукач_пригод шукача_пригод шукачу_пригод шукачем_пригод шукачі_пригод шукачі_пригод шукачів_пригод шукачам_пригод шукачами_пригод шукачах_пригод',
-    ],
-    [
-      /\bstaff/i,
-      'скіпетр скіпетра скіпетру скіпетром скіпетри скіпетрів',
-      'посох посоха посоху посохом посохи посохів',
-    ],
-    [
-      /\bsteward/i,
-      'стюард стюарда стюарду стюардом стюарди стюардів',
-      'управитель управителя управителю управителем управителі управителів',
-    ],
-    [
-      /\bscale/i,
-      'шкала шкали шкалі шкалу шкалою шкал ваги ваг',
-      'лусочка лусочки лусочці лусочку лусочкою лусочок лусочки лусочок',
-    ],
-    [
-      /\bcorrupt(?:ed|ion)/i,
-      'корупція корупції корупцію корупцією',
-      'скверна скверни скверну скверною',
-    ],
-    [/\bcorrupt(?:ed|ion)/i, 'корумпован* розбещен*', 'осквернен* осквернен*'],
   ],
   cs: [
     [/\bscale/i, 'váha váhy váze váhu váhou vah', 'šupina šupiny šupině šupinu šupinou šupin'],

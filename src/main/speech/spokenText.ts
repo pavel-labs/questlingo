@@ -9,7 +9,6 @@ const OF: Record<Language, string> = {
   fr: 'sur',
   pl: 'z',
   ru: 'из',
-  uk: 'з',
 };
 
 const ROMAN_DIGITS: Record<string, number> = { I: 1, V: 5, X: 10 };

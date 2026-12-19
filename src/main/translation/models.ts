@@ -18,11 +18,6 @@ const NPM_MODELS: Record<Exclude<Language, 'cs'>, Download> = {
     '2026.1125.0',
     'sha512-xlYAt3CnuRTgKifdx1/NBpb9TDRpckJ3g6DmSoFOBJqDqEuz3kNwc+Xbg0YyLk2MFf4mpQlZH+hbJInIrPDY6w==',
   ),
-  uk: npmArchive(
-    'uk',
-    '2026.1206.0',
-    'sha512-BqMrEg3s5QDK+Wwsd3NWT0jC4fDRZ04DodxQ2R71VZES6jLrpaGj2Z0EtWigyTGEsgY3fTTQuqQRCnSUufS1iQ==',
-  ),
   de: npmArchive(
     'de',
     '2026.1125.0',

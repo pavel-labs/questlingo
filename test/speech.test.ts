@@ -16,7 +16,7 @@ describe('getSpokenText', () => {
   });
 
   it('knows the other languages', () => {
-    expect(getSpokenText('«Вовки»: 3/10', 'uk')).toBe('Вовки: 3 з 10');
+    expect(getSpokenText('„Wilki”: 3/10', 'pl')).toBe('Wilki: 3 z 10');
     expect(getSpokenText('Les loups : 3/10', 'fr')).toBe('Les loups : 3 sur 10');
     expect(getSpokenText("L'épée de Louis XIV", 'fr')).toBe("L'épée de Louis 14");
   });

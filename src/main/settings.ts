@@ -21,10 +21,13 @@ export function mergeSettings(saved: SavedSettings | null, locale: string): Sett
   const defaults = structuredClone(DEFAULT_SETTINGS);
   if (!saved) return { ...defaults, ...getDefaultLanguages(locale) };
 
+  const { lang = defaults.lang, uiLang = defaults.uiLang } = saved;
   const { corrections = {}, hotkeys, journal, offer, regions, ...rest } = saved;
   return {
     ...defaults,
     ...rest,
+    lang: lang in LANGUAGES ? lang : getDefaultLanguages(locale).lang,
+    uiLang: uiLang in UI_LANGUAGES ? uiLang : getDefaultLanguages(locale).uiLang,
     regions: {
       ...(journal && { 'eq2.journal': journal }),
       ...(offer && { 'eq2.offer': offer }),

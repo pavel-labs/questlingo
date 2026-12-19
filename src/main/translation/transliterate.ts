@@ -53,25 +53,26 @@ const LETTERS: Record<string, string> = {
   z: 'з',
 };
 
-function transliterateWord(word: string, lang: Language) {
+function transliterateWord(word: string) {
   const sounds = SOUNDS.reduce(
     (result, [pattern, sound]) => result.replace(pattern, sound),
     word.toLowerCase(),
   );
-  const russian = sounds.replace(/[a-z]/g, (letter) => LETTERS[letter]);
-  const result = lang === 'uk' ? russian.replace(/и/g, 'і').replace(/э/g, 'е') : russian;
-  return matchCase(result, word);
+  return matchCase(
+    sounds.replace(/[a-z]/g, (letter) => LETTERS[letter]),
+    word,
+  );
 }
 
 const NAME = /(?<![\w'])(?:[A-Z]'(?=[A-Z][a-z]))?[A-Z]?[a-z]+(?:'?[A-Za-z]+)*(?!\w)/g;
 
 // "XP", "II" and the placeholders of the glossary stay as they are
 export function transliterateNames(translation: string, lang: Language): string {
-  if (lang !== 'ru' && lang !== 'uk') return translation;
+  if (lang !== 'ru') return translation;
   return translation.replace(NAME, (name) =>
     name
       .split("'")
-      .map((part) => transliterateWord(part, lang))
+      .map((part) => transliterateWord(part))
       .join("'"),
   );
 }

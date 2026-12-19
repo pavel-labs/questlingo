@@ -7,7 +7,6 @@ describe('getDefaultLanguages', () => {
     ['ru-RU', { lang: 'ru', uiLang: 'ru' }],
     ['de', { lang: 'de', uiLang: 'de' }],
     ['cs-CZ', { lang: 'cs', uiLang: 'cs' }],
-    ['be-BY', { lang: 'ru', uiLang: 'be' }],
     ['it', { lang: 'ru', uiLang: 'en' }],
     ['en-US', { lang: 'ru', uiLang: 'en' }],
   ])('%s', (locale, expected) => {
@@ -28,6 +27,11 @@ describe('mergeSettings', () => {
       corrections: { ru: 'Кинос = Кейнос' },
     });
     expect(settings.hotkeys.quest).toBe('Control+Alt+Q');
+  });
+
+  it('replaces unknown languages', () => {
+    const saved = JSON.parse('{ "lang": "xx", "uiLang": "xx" }');
+    expect(mergeSettings(saved, 'pl')).toMatchObject({ lang: 'pl', uiLang: 'pl' });
   });
 
   it('moves the areas selected before 0.6', () => {

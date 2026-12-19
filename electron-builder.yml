@@ -14,7 +14,6 @@ electronLanguages:
   - fr
   - pl
   - ru
-  - uk
 files:
   - out/**
   - '!**/*.map'

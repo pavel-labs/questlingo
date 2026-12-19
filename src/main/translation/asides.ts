@@ -15,7 +15,7 @@ interface Parts {
 
 const GESTURES =
   /^(?:bow|burp|chuckle|cough|cry|gasp|grin|groan|growl|laugh|nod|shrug|sigh|smile|sniff|sob|wink|yawn)$/i;
-const PRONOUNS = /^(?:On|Ona|Er|Sie|Él|Ella|Il|Elle|Он|Она|Він|Вона) /;
+const PRONOUNS = /^(?:On|Ona|Er|Sie|Él|Ella|Il|Elle|Он|Она) /;
 
 // Only what stands at the beginning can be moved out, the rest would break the sentence
 export function splitAside(sentence: string): Parts {

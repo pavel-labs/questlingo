@@ -33,7 +33,6 @@ export const PIPER_VOICES: PiperVoice[] = [
   voice('pl_PL-gosia-medium', 'Gosia', 'female'),
   voice('pl_PL-darkman-medium', 'Darkman', 'male'),
   voice('pl_PL-mc_speech-medium', 'MC Speech', 'male'),
-  voice('uk_UA-lada-x_low', 'Lada', 'female'),
   voice('cs_CZ-jirka-medium', 'Jirka', 'male'),
   voice('de_DE-thorsten-medium', 'Thorsten', 'male'),
   voice('de_DE-eva_k-x_low', 'Eva', 'female'),
@@ -52,7 +51,6 @@ export const PIPER_VOICES: PiperVoice[] = [
 const NARRATORS: Record<Language, string> = {
   ru: 'Ruslan',
   pl: 'MC Speech',
-  uk: 'Lada',
   cs: 'Jirka',
   de: 'Thorsten',
   es: 'Dave',

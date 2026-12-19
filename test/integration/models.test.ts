@@ -54,7 +54,6 @@ const QUEST = 'I was waiting for you, hero! Kill the old drake and bring me its 
 const EXPECTED: Record<Language, RegExp[]> = {
   ru: [/ждала тебя/, /убей .*дракона/i, /принеси мне/],
   pl: [/czekałam na ciebie/i, /zabij .*smoka/i, /przynieś mi/],
-  uk: [/чекала на тебе/, /вбий|убий/i, /принеси мені/],
   cs: [/čekala jsem na tebe/i, /zabij .*draka/i, /přines mi/],
   de: [/auf dich gewartet/, /töte .*Drachen/i, /bring mir/],
   es: [/esperándote|esperando/, /mata .*dragón/i, /tráeme/],

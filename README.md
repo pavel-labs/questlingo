@@ -4,8 +4,8 @@ Overlay that translates NPC dialogue and quests in games from English and reads 
 
 - **Games:** EverQuest II and Dungeons & Dragons Online have their own modes, any other game works through a selected area of the screen.
 
-- **Interface:** English, Belarusian, Czech, French, German, Polish, Russian, Spanish and Ukrainian.
-- **Translation and voices:** Czech, French, German, Polish, Russian, Spanish and Ukrainian.
+- **Interface:** English, Czech, French, German, Polish, Russian and Spanish.
+- **Translation and voices:** Czech, French, German, Polish, Russian and Spanish.
 
 It takes text from the screen (OCR) and from the EverQuest II chat log. The game process is never touched.
 
@@ -80,8 +80,7 @@ They are inserted as is, without changing the ending. Use "Translation correctio
 - If you move a game window, select its area again.
 - In Dungeons & Dragons Online the app recognizes NPC text by its golden color on a dark window.
 - The translation models are small and make mistakes, mostly with idioms and rare fantasy words.
-- Czech and Ukrainian have only one voice, so NPCs differ only in pitch and character.
-- There is no translation into Belarusian yet, only the interface.
+- Czech has only one voice, so its NPCs differ only in pitch and character.
 
 ## Ollama
 

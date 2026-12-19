@@ -30,7 +30,6 @@ const MAX_JOINED_LENGTH = 250;
 
 const FORMAL: Partial<Record<Language, RegExp>> = {
   ru: /(?<!\p{L})(?:вы|вас|вам|вами|ваш\p{L}*)(?!\p{L})|(?<!защ|св|эл)(?:[аеиоуыюя]й|[^аеиоуыэюя]и|ь)те(?:сь)?(?!\p{L})/iu,
-  uk: /(?<!\p{L})(?:ви|вас|вам|вами|ваш\p{L}*)(?!\p{L})|(?:іть|йте|ьте)(?:ся)?(?!\p{L})/iu,
   pl: /(?<!\p{L})(?:pana?|panu|panem|pani[ąe]?|proszę)(?!\p{L})/iu,
   cs: /(?<!\p{L})(?:vy|vás|vám|vámi|váš|vaš\p{L}*)(?!\p{L})|\p{L}[eiuí]te(?!\p{L})/iu,
   de: /(?<=\p{L},? )(?:Sie|Ihnen|Ihr(?:e[mnrs]?)?)(?!\p{L})/u,

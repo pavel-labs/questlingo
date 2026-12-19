@@ -63,7 +63,7 @@ describe('getRole', () => {
   });
 
   it('changes the pitch when there is no voice of the right gender', () => {
-    expect(getRole('Guard Bo', 'uk', {}).pitch).toBeLessThan(getRole('Lady Vox', 'uk', {}).pitch);
+    expect(getRole('Guard Bo', 'cs', {}).pitch).toBeLessThan(getRole('Lady Vox', 'cs', {}).pitch);
   });
 
   it('uses the choice of the player', () => {
