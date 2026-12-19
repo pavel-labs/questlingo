@@ -1,0 +1,14 @@
+.card {
+  margin-bottom: 12px;
+}
+.translation {
+  font-size: var(--font-size);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.original {
+  color: var(--dim);
+  font-size: 12px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}

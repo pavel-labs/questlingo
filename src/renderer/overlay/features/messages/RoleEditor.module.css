@@ -1,0 +1,13 @@
+.editor {
+  display: grid;
+  gap: 8px;
+  margin: 6px 0 8px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--panel);
+}
+.buttons {
+  display: flex;
+  gap: 6px;
+}

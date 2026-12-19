@@ -1,0 +1,22 @@
+import { cleanup } from '@testing-library/react';
+import { afterEach, vi } from 'vitest';
+import { fakeApi } from './fakeApi';
+
+window.questlingo = fakeApi;
+
+// jsdom does not have these
+Element.prototype.scrollIntoView = vi.fn();
+vi.stubGlobal('speechSynthesis', {
+  getVoices: () => [],
+  addEventListener: vi.fn(),
+  removeEventListener: vi.fn(),
+});
+vi.mock('../../src/renderer/overlay/features/speech/speech', () => ({
+  speak: vi.fn(),
+  stopSpeech: vi.fn(),
+}));
+
+afterEach(() => {
+  cleanup();
+  vi.clearAllMocks();
+});

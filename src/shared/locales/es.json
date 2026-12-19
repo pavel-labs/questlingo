@@ -19,6 +19,8 @@
   "regionTip.text": "Dibuja un recuadro solo alrededor del texto, sin el marco de la ventana. Esc: cancelar",
   "regionTip.name": "Dibuja un recuadro alrededor del nombre del NPC. Esc: cancelar",
   "update": "Actualizar a {version}",
+  "crash": "Algo ha fallado en esta ventana.",
+  "reload": "Recargar",
   "settings.languages": "Idiomas",
   "settings.targetLang": "Traducir al",
   "settings.uiLang": "Idioma de la interfaz",

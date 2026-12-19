@@ -1,0 +1,13 @@
+.field {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+}
+.buttons {
+  display: flex;
+  gap: 6px;
+  justify-self: start;
+  max-width: 100%;
+}

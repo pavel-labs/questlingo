@@ -19,6 +19,8 @@
   "regionTip.text": "Draw a box around the text only, without the window frame. Esc: cancel",
   "regionTip.name": "Draw a box around the NPC's name. Esc: cancel",
   "update": "Update to {version}",
+  "crash": "Something went wrong in this window.",
+  "reload": "Reload",
   "settings.languages": "Languages",
   "settings.targetLang": "Translate into",
   "settings.uiLang": "Interface language",

@@ -1,0 +1,6 @@
+.error {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  padding: 16px;
+}

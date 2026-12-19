@@ -1,0 +1,21 @@
+.header {
+  color: var(--gold);
+  font-weight: 600;
+  font-size: 13px;
+}
+.header button:hover {
+  background: transparent;
+}
+.speaker {
+  padding: 0;
+  color: inherit;
+  font-weight: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+.replay {
+  margin-left: 6px;
+  padding: 0 6px;
+  color: var(--dim);
+  font-size: 11px;
+}

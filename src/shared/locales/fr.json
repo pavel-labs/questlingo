@@ -19,6 +19,8 @@
   "regionTip.text": "Tracez un cadre autour du texte seul, sans le bord de la fenêtre. Échap : annuler",
   "regionTip.name": "Tracez un cadre autour du nom du PNJ. Échap : annuler",
   "update": "Passer à la version {version}",
+  "crash": "Un problème est survenu dans cette fenêtre.",
+  "reload": "Recharger",
   "settings.languages": "Langues",
   "settings.targetLang": "Traduire en",
   "settings.uiLang": "Langue de l'interface",

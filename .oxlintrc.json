@@ -1,9 +1,10 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript", "unicorn", "react", "import", "promise", "vitest"],
+  "plugins": ["typescript", "unicorn", "react", "jsx-a11y", "import", "promise", "vitest"],
   "categories": { "correctness": "error", "suspicious": "error" },
   "rules": {
     "import/no-named-as-default-member": "off",
+    "import/no-unassigned-import": ["error", { "allow": ["**/*.css"] }],
     "promise/always-return": "off",
     "react/exhaustive-effect-dependencies": "off",
     "react/react-in-jsx-scope": "off",

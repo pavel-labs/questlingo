@@ -19,6 +19,8 @@
   "regionTip.text": "Обведите только текст, без рамки окна. Esc: отмена",
   "regionTip.name": "Обведите имя NPC. Esc: отмена",
   "update": "Обновить до {version}",
+  "crash": "В этом окне что-то сломалось.",
+  "reload": "Перезагрузить",
   "settings.languages": "Языки",
   "settings.targetLang": "Переводить на",
   "settings.uiLang": "Язык интерфейса",

@@ -1,0 +1,7 @@
+.replies {
+  margin: 6px 0 0;
+  padding-left: 22px;
+  color: var(--dim);
+  font-size: calc(var(--font-size) * 0.9);
+  overflow-wrap: anywhere;
+}

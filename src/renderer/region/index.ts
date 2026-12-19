@@ -1,4 +1,5 @@
 import type { RegionApi } from '#shared/ipc';
+import './style.css';
 
 declare global {
   interface Window {

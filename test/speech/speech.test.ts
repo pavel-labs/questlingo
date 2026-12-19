@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { getSpokenText } from '../../src/main/speech/pronunciation/spokenText';
 import { addWords } from '../../src/main/speech/pronunciation/stress';
 import { STRESSED_WORDS } from '../../src/main/speech/pronunciation/stressedWords';
-import { trimSilence } from '../../src/renderer/overlay/speech/samples';
+import { trimSilence } from '../../src/renderer/overlay/features/speech/samples';
 
 describe('getSpokenText', () => {
   it.each([

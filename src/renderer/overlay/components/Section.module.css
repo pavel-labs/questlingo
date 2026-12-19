@@ -1,0 +1,15 @@
+.section {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+.title {
+  padding: 0 0 6px;
+  color: var(--gold);
+  font-weight: 600;
+}

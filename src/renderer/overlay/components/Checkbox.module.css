@@ -1,0 +1,8 @@
+.checkbox {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+.checkbox input {
+  flex-shrink: 0;
+}

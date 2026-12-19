@@ -19,6 +19,8 @@
   "regionTip.text": "Označte jen text, bez rámečku okna. Esc: zrušit",
   "regionTip.name": "Označte jméno NPC. Esc: zrušit",
   "update": "Aktualizovat na {version}",
+  "crash": "V tomto okně se něco pokazilo.",
+  "reload": "Načíst znovu",
   "settings.languages": "Jazyky",
   "settings.targetLang": "Překládat do",
   "settings.uiLang": "Jazyk rozhraní",

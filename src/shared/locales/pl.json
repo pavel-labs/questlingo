@@ -19,6 +19,8 @@
   "regionTip.text": "Zaznacz sam tekst, bez ramki okna. Esc: anuluj",
   "regionTip.name": "Zaznacz imię NPC. Esc: anuluj",
   "update": "Zaktualizuj do {version}",
+  "crash": "W tym oknie coś poszło nie tak.",
+  "reload": "Załaduj ponownie",
   "settings.languages": "Języki",
   "settings.targetLang": "Tłumacz na",
   "settings.uiLang": "Język interfejsu",

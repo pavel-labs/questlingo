@@ -19,6 +19,8 @@
   "regionTip.text": "Ziehe einen Rahmen nur um den Text, ohne den Fensterrand. Esc: Abbrechen",
   "regionTip.name": "Ziehe einen Rahmen um den Namen des NPCs. Esc: Abbrechen",
   "update": "Auf {version} aktualisieren",
+  "crash": "In diesem Fenster ist etwas schiefgelaufen.",
+  "reload": "Neu laden",
   "settings.languages": "Sprachen",
   "settings.targetLang": "Übersetzen in",
   "settings.uiLang": "Sprache der Oberfläche",

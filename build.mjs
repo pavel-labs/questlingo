@@ -58,9 +58,7 @@ const { error, stderr } = await asc.main([
 if (error) throw new Error(`${stderr}`);
 
 for (const page of PAGES) {
-  for (const file of ['index.html', 'style.css']) {
-    fs.copyFileSync(`src/renderer/${page}/${file}`, `${OUT_DIR}/${page}/${file}`);
-  }
+  fs.copyFileSync(`src/renderer/${page}/index.html`, `${OUT_DIR}/${page}/index.html`);
 }
 fs.mkdirSync(`${OUT_DIR}/tessdata`);
 fs.copyFileSync(TESSDATA, `${OUT_DIR}/tessdata/eng.traineddata.gz`);

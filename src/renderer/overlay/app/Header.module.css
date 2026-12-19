@@ -1,0 +1,21 @@
+.header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 4px 4px 12px;
+  background: var(--panel);
+  -webkit-app-region: drag;
+}
+.header button {
+  font-size: 13px;
+  white-space: nowrap;
+  -webkit-app-region: no-drag;
+}
+.title {
+  flex: 1;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--gold);
+  white-space: nowrap;
+}

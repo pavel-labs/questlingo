@@ -1,0 +1,8 @@
+.hint {
+  color: var(--dim);
+  font-size: 12px;
+}
+.words {
+  width: 100%;
+  resize: vertical;
+}
