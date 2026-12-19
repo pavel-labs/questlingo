@@ -88,7 +88,7 @@ For better translations install [Ollama](https://ollama.com/download), select it
 
 ## Development
 
-Requires Node.js 22.
+Requires Node.js 22.18 or newer.
 
 ```sh
 npm install
