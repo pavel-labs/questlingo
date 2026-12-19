@@ -4,6 +4,7 @@ import { getFingerprint, isSameImage } from '../fingerprint';
 import { recognize } from '../ocr';
 import { WatchedArea } from '../watchedArea';
 import { LogWatcher, parseLine } from './eq2Log';
+import type { Picture } from '../picture';
 import type { GameOptions, GameReader } from './game';
 
 // NPC lines come from the chat log, new quests from the screen
@@ -47,10 +48,10 @@ export class Eq2Reader implements GameReader {
   async checkScreen() {
     const { settings, seenQuests, t, onMessage } = this.options;
     const region = settings.regions['eq2.offer'];
-    const picture = region && (await this.offerArea.getNewPicture(region));
-    if (!picture) return;
+    const newOffer = region && (await this.offerArea.getChange(region));
+    if (!newOffer) return;
 
-    const { paragraphs, confidence } = await recognize(picture.png);
+    const { paragraphs, confidence } = await recognize(newOffer.picture);
     const text = paragraphs.join('\n');
     if (!looksLikeQuest(text, confidence)) return;
 
@@ -66,7 +67,8 @@ export class Eq2Reader implements GameReader {
     );
   }
 
-  cleanJournal(paragraphs: string[]) {
+  async readJournal(picture: Picture) {
+    const { paragraphs } = await recognize(picture);
     return paragraphs;
   }
 

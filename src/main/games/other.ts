@@ -11,6 +11,7 @@ import { getPageFingerprint, isSameText } from '../fingerprint';
 import { readLines, recognize } from '../ocr';
 import { captureRegion } from '../screen';
 import { WatchedArea } from '../watchedArea';
+import type { Picture } from '../picture';
 import type { GameOptions, GameReader } from './game';
 
 // Works with any game: reads everything that appears in the selected area
@@ -38,10 +39,10 @@ export class OtherGameReader implements GameReader {
   async checkScreen() {
     const { settings, t, onMessage } = this.options;
     const region = settings.regions['other.dialog'];
-    const picture = region && (await this.dialogArea.getNewPicture(region));
-    if (!picture) return;
+    const newDialog = region && (await this.dialogArea.getChange(region));
+    if (!newDialog) return;
 
-    const { paragraphs, confidence } = await recognize(picture.png);
+    const { paragraphs, confidence } = await recognize(newDialog.picture);
     const text = paragraphs.join('\n');
     if (!looksLikeDialog(text, confidence)) {
       // The window was closed, the same text will be read again next time
@@ -61,7 +62,8 @@ export class OtherGameReader implements GameReader {
     );
   }
 
-  cleanJournal(paragraphs: string[]) {
+  async readJournal(picture: Picture) {
+    const { paragraphs } = await recognize(picture);
     return paragraphs.map(fixCapitals);
   }
 

@@ -72,6 +72,11 @@ describe('getMasterLines', () => {
   });
 });
 
+it('does not take the journal for a dialog', () => {
+  const lines = [line('INVASION TOKENS', 20, false), line('Bestowed by: Phinnian', 60, true)];
+  expect(parseDialog(lines)).toBeNull();
+});
+
 describe('cleanJournal', () => {
   it('leaves only the title, the notes and the story', () => {
     const paragraphs = cleanJournal([
@@ -81,6 +86,7 @@ describe('cleanJournal', () => {
       'Adventure Notes: Bring a rope.',
       'A caravan has not returned.',
       'Abandon',
+      '"LFG I [Share',
     ]);
     expect(paragraphs).toEqual([
       'The Lost Caravan.',

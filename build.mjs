@@ -1,3 +1,4 @@
+import asc from 'assemblyscript/asc';
 import { build } from 'esbuild';
 import fs from 'node:fs';
 
@@ -40,6 +41,17 @@ await build({
   minify: true,
   define: { 'process.env.NODE_ENV': '"production"' },
 });
+
+const { error, stderr } = await asc.main([
+  'src/wasm/multiply.ts',
+  ...['--outFile', `${OUT_DIR}/multiply.wasm`],
+  ...['--runtime', 'stub'],
+  ...['--enable', 'relaxed-simd'],
+  '--importMemory',
+  '--noAssert',
+  '-O3',
+]);
+if (error) throw new Error(`${stderr}`);
 
 for (const file of ['index.html', 'region.html', 'style.css']) {
   fs.copyFileSync(`src/ui/${file}`, `${OUT_DIR}/${file}`);

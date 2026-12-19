@@ -1,4 +1,5 @@
 import { app, dialog, globalShortcut, ipcMain } from 'electron';
+import os from 'node:os';
 import path from 'node:path';
 import {
   getErrorMessage,
@@ -15,11 +16,11 @@ import {
   type RegionName,
   type Settings,
 } from '../shared';
-import { getGender } from '../roles';
+import { getGender, getRole } from '../roles';
 import { applyCorrections } from '../text';
 import { findPiperVoice, getDefaultNarrator, getPiperVoices } from '../voices';
 import { registerHotkeys } from './hotkeys';
-import { stopOcr } from './ocr';
+import { prepareOcr, stopOcr } from './ocr';
 import { moveOldData } from './oldData';
 import { Overlay } from './overlay';
 import { ScreenReader } from './screenReader';
@@ -31,6 +32,9 @@ import { Translator } from './translation/translator';
 import { installUpdate, startUpdater } from './updater';
 
 const TEST_LINE = 'Greetings, traveler! Bring me ten wolf pelts.';
+
+// Every loaded voice takes almost 200 MB
+const HAS_ENOUGH_MEMORY = os.totalmem() > 12 * 1024 ** 3;
 
 const KEPT_ON_RESET: (keyof Settings)[] = [
   'game',
@@ -65,19 +69,31 @@ function startApp() {
   const translator = new Translator(dataDir, settings, setStatus);
 
   function prepareTranslator() {
-    translator.prepare().catch((error) => setStatus('status.error', {}, error));
+    return translator.prepare().catch((error) => setStatus('status.error', {}, error));
   }
 
   const piper = new Piper(voicesFolder, setStatus);
 
   function prepareVoices() {
-    const { lang, voice, questVoice, castNpc } = settings;
+    const { lang, voice, questVoice, castNpc, muted, speakNpc } = settings;
     const narrator = findPiperVoice(questVoice, lang, getDefaultNarrator(lang));
     const npcVoices = castNpc ? getPiperVoices(lang) : [findPiperVoice(voice, lang)];
 
     for (const item of [narrator, ...npcVoices]) {
       if (item) piper.install(item);
     }
+    if (muted) return;
+    if (narrator) piper.preload(narrator);
+    if (speakNpc && HAS_ENOUGH_MEMORY) {
+      for (const item of npcVoices) if (item) piper.preload(item);
+    }
+  }
+
+  // Loads the voice while the text is being translated
+  function preloadVoice({ kind, speaker }: MessageSource) {
+    const { lang, roles, muted, speakNpc, castNpc } = settings;
+    if (kind === 'quest' || muted || !speakNpc || !castNpc) return;
+    piper.preload(getRole(speaker, lang, roles).voice);
   }
 
   let nextMessageId = 1;
@@ -104,6 +120,7 @@ function startApp() {
     paragraphs: string[],
     replies: string[] = [],
   ): Promise<boolean> {
+    preloadVoice(source);
     const result = messageQueue.then(async () => {
       const { lang, heroGender, roles } = settings;
       // The journal is written by the hero
@@ -232,7 +249,9 @@ function startApp() {
 
   screenReader.startGame();
   applyHotkeys();
-  prepareTranslator();
+  prepareTranslator()
+    .then(prepareOcr)
+    .catch((error) => setStatus('status.error', {}, error));
   prepareVoices();
   screenReader.watch();
   startUpdater({

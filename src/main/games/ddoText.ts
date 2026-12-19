@@ -39,6 +39,9 @@ function joinGroups(
 }
 
 export function parseDialog(lines: DialogLine[]): Dialog | null {
+  // The quest journal may be opened in the same place
+  if (lines.some((line) => /^(?:Bestowed by|Adventure Notes):/.test(line.text))) return null;
+
   const nameIndex = lines.findIndex((line) => !line.isGold && isUpperCase(line.text));
   if (nameIndex < 0) return null;
 
@@ -84,11 +87,14 @@ export function getMasterLines(lines: ChatLine[], chatWidth: number): string[] {
   return entries.map(joinLines).filter((text) => /[a-z]{2}/i.test(text));
 }
 
+// "LFG", "[Share", "[LFG I [Share]"
+const BUTTONS = /^\W*(?:(?:[CL]FG|I|Share|Abandon|Quest Details)\b\W*)*$/i;
+
 // Leaves only the title, the notes and the story, without buttons, names and places
 export function cleanJournal(paragraphs: string[]): string[] {
   return paragraphs
     .map((paragraph) => paragraph.replace(/\s*\[\w{2,8}\]/g, '').trim())
-    .filter((paragraph) => !/^(?:LFG|Share|Abandon|Quest Details|)$/i.test(paragraph))
+    .filter((paragraph) => !BUTTONS.test(paragraph))
     .filter((paragraph) => !/^(?:Bestowed by|In|Contact):/.test(paragraph))
     .map((paragraph) => paragraph.replace(/^Adventure Notes:/, 'Note:'))
     .map(fixCapitals);

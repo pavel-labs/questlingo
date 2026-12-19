@@ -32,6 +32,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@types/unbzip2-stream": "^1.4.3",
+    "assemblyscript": "^0.28.21",
     "electron": "^38.0.0",
     "electron-builder": "^26.18.0",
     "esbuild": "^0.28.2",

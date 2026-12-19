@@ -1,5 +1,5 @@
-import sharp from 'sharp';
 import type { TextLine } from './ocr';
+import type { Picture } from './picture';
 
 const SIZE = 64;
 const BRIGHT_LEVEL = 150;
@@ -14,26 +14,40 @@ const MIN_CHANGED_SHARE = 0.1;
 const GOLD_DIFFERENCE = 25;
 const BRIGHTNESS_STEPS = 16;
 const MIN_CONTRAST = 70;
+const TEXT_MARGIN = 2;
 
 // Small copy of a picture, good enough to notice that something has changed
 export type Fingerprint = Uint8Array;
 
-type BrightnessFunction = (red: number, green: number, blue: number) => number;
 type PixelTest = (red: number, green: number, blue: number) => boolean;
 
-const isBright: PixelTest = (...color) => Math.max(...color) >= BRIGHT_LEVEL;
+const isBright: PixelTest = (red, green, blue) =>
+  red >= BRIGHT_LEVEL || green >= BRIGHT_LEVEL || blue >= BRIGHT_LEVEL;
+const isDark: PixelTest = (red, green, blue) =>
+  red < DARK_LEVEL && green < DARK_LEVEL && blue < DARK_LEVEL;
 
-async function getPixels(png: Buffer) {
-  const { data, info } = await sharp(png)
-    .removeAlpha()
-    .toColourspace('srgb')
-    .raw()
-    .toBuffer({ resolveWithObject: true });
-  return { data, width: info.width, height: info.height };
-}
+const getBrightness = (red: number, green: number, blue: number) =>
+  0.3 * red + 0.59 * green + 0.11 * blue;
 
-export async function getFingerprint(png: Buffer): Promise<Fingerprint> {
-  return sharp(png).removeAlpha().greyscale().resize(SIZE, SIZE, { fit: 'fill' }).raw().toBuffer();
+// Number of the cell for every x or y
+const getCells = (length: number) =>
+  Uint8Array.from({ length }, (_, position) => Math.floor((position * SIZE) / length));
+
+// Average brightness of every cell
+export function getFingerprint({ data, width, height }: Picture): Fingerprint {
+  const sums = new Float32Array(SIZE * SIZE);
+  const counts = new Uint32Array(SIZE * SIZE);
+  const columns = getCells(width);
+  const rows = getCells(height);
+
+  for (let y = 0, i = 0; y < height; y++) {
+    for (let x = 0; x < width; x++, i += 3) {
+      const cell = rows[y] * SIZE + columns[x];
+      sums[cell] += getBrightness(data[i], data[i + 1], data[i + 2]);
+      counts[cell] += 1;
+    }
+  }
+  return Uint8Array.from(sums, (sum, cell) => sum / Math.max(1, counts[cell]));
 }
 
 export function isSameImage(a: Fingerprint, b: Fingerprint): boolean {
@@ -57,19 +71,17 @@ function getDarkShare(cell: number, dark: Float32Array) {
   return sum / count;
 }
 
-type Pixels = Awaited<ReturnType<typeof getPixels>>;
-
 // Divides the picture into cells and counts the matching pixels in each of them
-function getShares({ data, width, height }: Pixels, test: PixelTest): Float32Array {
+function getShares({ data, width, height }: Picture, test: PixelTest): Float32Array {
   const shares = new Float32Array(SIZE * SIZE);
   const cellArea = (width * height) / (SIZE * SIZE);
+  const columns = getCells(width);
+  const rows = getCells(height);
 
-  for (let y = 0; y < height; y++) {
-    const row = Math.floor((y * SIZE) / height) * SIZE;
-    for (let x = 0; x < width; x++) {
-      const i = (y * width + x) * 3;
+  for (let y = 0, i = 0; y < height; y++) {
+    for (let x = 0; x < width; x++, i += 3) {
       if (!test(data[i], data[i + 1], data[i + 2])) continue;
-      shares[row + Math.floor((x * SIZE) / width)] += 1 / cellArea;
+      shares[rows[y] * SIZE + columns[x]] += 1 / cellArea;
     }
   }
   return shares;
@@ -78,10 +90,9 @@ function getShares({ data, width, height }: Pixels, test: PixelTest): Float32Arr
 const toByte = (share: number) => Math.min(255, Math.round(share * 255));
 
 // Counts only text on a dark window, so movement in the game around it does not matter
-export async function getWindowFingerprint(png: Buffer): Promise<Fingerprint> {
-  const pixels = await getPixels(png);
-  const text = getShares(pixels, isBright);
-  const dark = getShares(pixels, (...color) => Math.max(...color) < DARK_LEVEL);
+export function getWindowFingerprint(picture: Picture): Fingerprint {
+  const text = getShares(picture, isBright);
+  const dark = getShares(picture, isDark);
 
   // Letters are thin, so there is always something dark between and around them
   const isLetter = (cell: number) =>
@@ -90,25 +101,20 @@ export async function getWindowFingerprint(png: Buffer): Promise<Fingerprint> {
   return Uint8Array.from(text, (share, cell) => (share > 0 && isLetter(cell) ? toByte(share) : 0));
 }
 
-const getBrightness: BrightnessFunction = (red, green, blue) =>
-  0.3 * red + 0.59 * green + 0.11 * blue;
-
 // Counts everything that stands out from the most common brightness, light or dark
-export async function getPageFingerprint(png: Buffer): Promise<Fingerprint> {
-  const pixels = await getPixels(png);
-  const { data } = pixels;
+export function getPageFingerprint(picture: Picture): Fingerprint {
+  const { data } = picture;
   const histogram = new Uint32Array(BRIGHTNESS_STEPS);
   for (let i = 0; i < data.length; i += 3) {
-    histogram[
-      Math.floor((getBrightness(data[i], data[i + 1], data[i + 2]) * BRIGHTNESS_STEPS) / 256)
-    ] += 1;
+    const brightness = getBrightness(data[i], data[i + 1], data[i + 2]);
+    histogram[Math.floor((brightness * BRIGHTNESS_STEPS) / 256)] += 1;
   }
   const step = histogram.indexOf(Math.max(...histogram));
   const background = ((step + 0.5) * 256) / BRIGHTNESS_STEPS;
 
   const text = getShares(
-    pixels,
-    (...color) => Math.abs(getBrightness(...color) - background) >= MIN_CONTRAST,
+    picture,
+    (red, green, blue) => Math.abs(getBrightness(red, green, blue) - background) >= MIN_CONTRAST,
   );
   return Uint8Array.from(text, toByte);
 }
@@ -125,9 +131,43 @@ export function isSameText(a: Fingerprint, b: Fingerprint): boolean {
   return changed <= Math.max(MIN_CHANGED_CELLS, allowed);
 }
 
-export async function findGoldLines(png: Buffer, lines: TextLine[]): Promise<Set<TextLine>> {
-  const { data, width } = await getPixels(png);
+// Cuts out the text of a dark window and paints the rest black. Stones and leaves behind the window
+// look like letters, and reading them takes longer than the text itself.
+export function isolateText(picture: Picture, fingerprint: Fingerprint): Picture {
+  const columns = getCells(picture.width);
+  const rows = getCells(picture.height);
+  const isText = (column: number, row: number) =>
+    column >= 0 && column < SIZE && fingerprint[row * SIZE + column] > 0;
 
+  const nearText = new Uint8Array(SIZE * SIZE);
+  for (let cell = 0; cell < nearText.length; cell++) {
+    for (let y = -TEXT_MARGIN; y <= TEXT_MARGIN; y++) {
+      for (let x = -TEXT_MARGIN; x <= TEXT_MARGIN; x++) {
+        if (isText((cell % SIZE) + x, Math.floor(cell / SIZE) + y)) nearText[cell] = 1;
+      }
+    }
+  }
+
+  const hasColumn = (column: number) => nearText.some((near, i) => near && i % SIZE === column);
+  const hasRow = (row: number) => nearText.subarray(row * SIZE, (row + 1) * SIZE).includes(1);
+  const left = columns.findIndex(hasColumn);
+  const top = rows.findIndex(hasRow);
+  if (left < 0) return picture;
+
+  const width = columns.findLastIndex(hasColumn) + 1 - left;
+  const height = rows.findLastIndex(hasRow) + 1 - top;
+  const data = new Uint8Array(width * height * 3);
+  for (let y = 0, to = 0; y < height; y++) {
+    for (let x = 0; x < width; x++, to += 3) {
+      if (!nearText[rows[top + y] * SIZE + columns[left + x]]) continue;
+      const from = ((top + y) * picture.width + left + x) * 3;
+      data.set(picture.data.subarray(from, from + 3), to);
+    }
+  }
+  return { data, width, height };
+}
+
+export function findGoldLines({ data, width }: Picture, lines: TextLine[]): Set<TextLine> {
   return new Set(
     lines.filter((line) => {
       let count = 0;

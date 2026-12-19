@@ -1,13 +1,21 @@
-import sharp from 'sharp';
 import { isRepeat } from '../../text';
-import { findGoldLines, getWindowFingerprint, hasText, isSameText } from '../fingerprint';
-import { getConfidence, readLines } from '../ocr';
+import {
+  findGoldLines,
+  getWindowFingerprint,
+  hasText,
+  isolateText,
+  isSameText,
+} from '../fingerprint';
+import { getConfidence, readLines, recognize } from '../ocr';
+import type { Picture } from '../picture';
 import { WatchedArea } from '../watchedArea';
 import { cleanJournal, getMasterLines, parseDialog } from './ddoText';
 import type { GameOptions, GameReader } from './game';
 
 const MIN_CONFIDENCE = 70;
 const MAX_MASTER_LINES = 20;
+// The name is white, so grey replies need more contrast when the window is cut out
+const IGNORED_SHARE = 0.02;
 
 // There is no chat log to follow, everything is read from the screen
 export class DdoReader implements GameReader {
@@ -36,29 +44,31 @@ export class DdoReader implements GameReader {
   stop() {}
 
   async checkScreen() {
-    await this.checkDialog();
-    await this.checkChat();
+    await Promise.all([this.checkDialog(), this.checkChat()]);
   }
 
-  cleanJournal(paragraphs: string[]) {
+  async readJournal(picture: Picture) {
+    const journal = isolateText(picture, getWindowFingerprint(picture));
+    const { paragraphs } = await recognize(journal, IGNORED_SHARE);
     return cleanJournal(paragraphs);
   }
 
   private async checkDialog() {
     const { settings, onMessage } = this.options;
     const region = settings.regions['ddo.dialog'];
-    const picture = region && (await this.dialogArea.getNewPicture(region));
-    if (!picture) return;
-    if (!hasText(picture.fingerprint)) {
+    const change = region && (await this.dialogArea.getChange(region));
+    if (!change) return;
+    if (!hasText(change.fingerprint)) {
       // The window was closed, the same line will be read again next time
       this.lastDialog = '';
       return;
     }
 
-    const lines = await readLines(picture.png);
+    const picture = isolateText(change.picture, change.fingerprint);
+    const lines = await readLines(picture, IGNORED_SHARE);
     if (getConfidence(lines) < MIN_CONFIDENCE) return;
 
-    const goldLines = await findGoldLines(picture.png, lines);
+    const goldLines = findGoldLines(picture, lines);
     const dialog = parseDialog(
       lines.map((line) => ({
         ...line,
@@ -79,11 +89,11 @@ export class DdoReader implements GameReader {
   private async checkChat() {
     const { settings, t, onMessage } = this.options;
     const region = settings.regions['ddo.chat'];
-    const picture = region && (await this.chatArea.getNewPicture(region));
-    if (!picture || !hasText(picture.fingerprint)) return;
+    const change = region && (await this.chatArea.getChange(region));
+    if (!change || !hasText(change.fingerprint)) return;
 
-    const { width = 0 } = await sharp(picture.png).metadata();
-    const lines = getMasterLines(await readLines(picture.png), width);
+    const { picture } = change;
+    const lines = getMasterLines(await readLines(picture), picture.width);
     const newLines = lines.filter(
       (line) => !this.masterLines.some((known) => isRepeat(line, known)),
     );

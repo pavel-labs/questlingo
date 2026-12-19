@@ -1,6 +1,7 @@
 import type { TFunction, TranslationKey, TranslationParams } from '../../i18n';
 import type { MessageSource, Settings } from '../../shared';
 import type { Overlay } from '../overlay';
+import type { Picture } from '../picture';
 import type { SeenQuests } from '../seenQuests';
 
 export interface GameOptions {
@@ -18,5 +19,5 @@ export interface GameReader {
   stop(): void;
   // Called every few seconds, reads what has appeared on the screen
   checkScreen(): Promise<void>;
-  cleanJournal(paragraphs: string[]): string[];
+  readJournal(picture: Picture): Promise<string[]>;
 }

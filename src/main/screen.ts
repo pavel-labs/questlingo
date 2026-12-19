@@ -1,14 +1,22 @@
-import { BrowserWindow, desktopCapturer, ipcMain, screen, type Display } from 'electron';
+import {
+  BrowserWindow,
+  desktopCapturer,
+  ipcMain,
+  screen,
+  type Display,
+  type NativeImage,
+} from 'electron';
 import path from 'node:path';
 import { AppError } from '../i18n';
 import type { Rect, Region } from '../shared';
+import { fromBitmap, type Picture } from './picture';
 
 function findDisplay(id: string): Display {
   const display = screen.getAllDisplays().find((item) => String(item.id) === id);
   return display ?? screen.getPrimaryDisplay();
 }
 
-async function captureDisplay({ id, size, scaleFactor }: Display) {
+async function takeScreenshot({ id, size, scaleFactor }: Display) {
   const sources = await desktopCapturer.getSources({
     types: ['screen'],
     thumbnailSize: {
@@ -21,7 +29,23 @@ async function captureDisplay({ id, size, scaleFactor }: Display) {
   return source.thumbnail;
 }
 
-export async function captureRegion(region: Region): Promise<Buffer> {
+let screenshot: { displayId: number; image: Promise<NativeImage> } | null = null;
+
+// Areas that are checked at the same time share one screenshot
+function captureDisplay(display: Display): Promise<NativeImage> {
+  if (screenshot?.displayId === display.id) return screenshot.image;
+
+  const current = {
+    displayId: display.id,
+    image: takeScreenshot(display).finally(() => {
+      if (screenshot === current) screenshot = null;
+    }),
+  };
+  screenshot = current;
+  return current.image;
+}
+
+export async function captureRegion(region: Region): Promise<Picture> {
   const image = await captureDisplay(findDisplay(region.displayId));
   const { width, height } = image.getSize();
   const cropped = image.crop({
@@ -30,7 +54,8 @@ export async function captureRegion(region: Region): Promise<Buffer> {
     width: Math.max(1, Math.floor(region.w * width)),
     height: Math.max(1, Math.floor(region.h * height)),
   });
-  return cropped.toPNG();
+  const size = cropped.getSize();
+  return fromBitmap(cropped.toBitmap(), size.width, size.height);
 }
 
 export function overlapsRegion(region: Region, rect: Rect): boolean {

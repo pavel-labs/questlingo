@@ -3,6 +3,9 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import vm from 'node:vm';
 
+// The first translations are slow because the code is still being optimized
+const WARM_UP_TEXT = 'Ben said: "Bob, I have been waiting for you, bring me ten wolf pelts."';
+
 const ENGINE = '@browsermt/bergamot-translator/worker/bergamot-translator-worker';
 
 const MODEL_CONFIG = `
@@ -21,7 +24,7 @@ workspace: 128
 max-length-factor: 2.0
 `;
 
-// Firefox provides optimized versions of these functions, everyone else uses the ones in the binary
+// Firefox has its own versions of these functions, everyone else uses the ones in the binary
 const GEMM_FUNCTIONS = {
   int8_prepare_a: 'int8PrepareAFallback',
   int8_prepare_b: 'int8PrepareBFallback',
@@ -43,7 +46,17 @@ interface Manifest {
 // The engine is an Emscripten build without type definitions
 type Engine = any;
 
-async function loadEngine(): Promise<Engine> {
+// Our versions of the two functions that take the most time, see src/wasm
+function loadFastFunctions(file: string, memory: WebAssembly.ImportValue) {
+  const module = new WebAssembly.Module(fs.readFileSync(file));
+  const { exports } = new WebAssembly.Instance(module, { env: { memory } });
+  return {
+    int8_prepare_a: exports.prepareA,
+    int8_multiply_and_add_bias: exports.multiplyAndAddBias,
+  };
+}
+
+async function loadEngine(fastFunctionsFile?: string): Promise<Engine> {
   const require = createRequire(import.meta.url);
   const script = fs.readFileSync(require.resolve(`${ENGINE}.js`), 'utf8');
   const binary = fs.readFileSync(require.resolve(`${ENGINE}.wasm`));
@@ -51,11 +64,15 @@ async function loadEngine(): Promise<Engine> {
   return new Promise((resolve, reject) => {
     const engine: Engine = {
       instantiateWasm(imports: WebAssembly.Imports, onReady: (instance: object) => void) {
-        const gemm = Object.entries(GEMM_FUNCTIONS).map(([name, fallback]) => [
+        const builtIn = Object.entries(GEMM_FUNCTIONS).map(([name, fallback]) => [
           name,
           (...args: unknown[]) => engine.asm[fallback](...args),
         ]);
-        WebAssembly.instantiate(binary, { ...imports, wasm_gemm: Object.fromEntries(gemm) })
+        const gemm = {
+          ...Object.fromEntries(builtIn),
+          ...(fastFunctionsFile && loadFastFunctions(fastFunctionsFile, imports.env.memory)),
+        };
+        WebAssembly.instantiate(binary, { ...imports, wasm_gemm: gemm })
           .then(({ instance }) => onReady(instance))
           .catch(reject);
         return {};
@@ -105,8 +122,8 @@ export class Bergamot {
     private service: Engine,
   ) {}
 
-  static async create() {
-    const engine = await loadEngine();
+  static async create(fastFunctionsFile?: string) {
+    const engine = await loadEngine(fastFunctionsFile);
     return new Bergamot(engine, new engine.BlockingService({ cacheSize: 0 }));
   }
 
@@ -132,6 +149,7 @@ export class Bergamot {
       null,
     );
     this.folder = folder;
+    this.translate(WARM_UP_TEXT);
   }
 
   translate(text: string): string {

@@ -24,13 +24,17 @@ type TranslatorSettings = Pick<
 type OnStatus = (key: TranslationKey, params?: TranslationParams, error?: unknown) => void;
 type Translate = (text: string) => Promise<string>;
 
+const MAX_CACHE_SIZE = 10_000;
+const SAVE_DELAY = 5000;
+
 function simplify(sentence: string, lang: Language) {
   return replaceFantasyWords(simplifyTitles(explainIdioms(toModernEnglish(sentence))), lang);
 }
 
 export class Translator {
   private cacheFile: string;
-  private cache: Record<string, string>;
+  private cache: Map<string, string>;
+  private saveTimer: NodeJS.Timeout | null = null;
 
   constructor(
     dataDir: string,
@@ -41,7 +45,7 @@ export class Translator {
     private isWord = (word: string) => getDictionary().has(word),
   ) {
     this.cacheFile = path.join(dataDir, 'translations.json');
-    this.cache = readJson(this.cacheFile, {});
+    this.cache = new Map(Object.entries(readJson(this.cacheFile, {})));
   }
 
   async prepare() {
@@ -81,6 +85,7 @@ export class Translator {
   }
 
   stop() {
+    if (this.saveTimer) this.saveCache();
     this.localModel.stop();
   }
 
@@ -167,10 +172,19 @@ export class Translator {
   }
 
   private async cached(key: string, translate: () => Promise<string>) {
-    if (!Object.hasOwn(this.cache, key)) {
-      this.cache[key] = await translate();
-      writeJson(this.cacheFile, this.cache);
-    }
-    return this.cache[key];
+    const saved = this.cache.get(key);
+    if (saved !== undefined) return saved;
+
+    const translation = await translate();
+    this.cache.set(key, translation);
+    this.saveTimer ??= setTimeout(() => this.saveCache(), SAVE_DELAY);
+    return translation;
+  }
+
+  private saveCache() {
+    if (this.saveTimer) clearTimeout(this.saveTimer);
+    this.saveTimer = null;
+    const entries = [...this.cache].slice(-MAX_CACHE_SIZE);
+    writeJson(this.cacheFile, Object.fromEntries(entries));
   }
 }

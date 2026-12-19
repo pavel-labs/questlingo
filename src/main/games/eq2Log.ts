@@ -27,14 +27,20 @@ export function parseLine(line: string, includeNearby = false): NpcLine | null {
   return { speaker: speaker.trim(), text: text.trim() };
 }
 
+// The folder of the game holds thousands of files, so only the first levels are searched
+function findLogs(folder: string, depth = 2): string[] {
+  return fs.readdirSync(folder, { withFileTypes: true }).flatMap((entry) => {
+    const file = path.join(folder, entry.name);
+    if (entry.isDirectory()) return depth > 0 ? findLogs(file, depth - 1) : [];
+    return /^eq2log_.*\.txt$/i.test(entry.name) ? [file] : [];
+  });
+}
+
 export function findLatestLog(gameFolder: string): string | null {
   const logsFolder = path.join(gameFolder, 'logs');
   const root = fs.existsSync(logsFolder) ? logsFolder : gameFolder;
 
-  const logs = fs
-    .readdirSync(root, { recursive: true, encoding: 'utf8' })
-    .filter((name) => /^eq2log_.*\.txt$/i.test(path.basename(name)))
-    .map((name) => path.join(root, name))
+  const logs = findLogs(root)
     .map((file) => ({ file, modified: fs.statSync(file).mtimeMs }))
     .sort((a, b) => b.modified - a.modified);
 

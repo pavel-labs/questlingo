@@ -1,3 +1,4 @@
+import path from 'node:path';
 import { parentPort } from 'node:worker_threads';
 import { Bergamot } from './bergamot';
 
@@ -10,7 +11,7 @@ export interface TranslationRequest {
 export type TranslationResponse =
   { id: number; translation: string } | { id: number; error: string };
 
-const bergamot = Bergamot.create();
+const bergamot = Bergamot.create(path.join(import.meta.dirname, 'multiply.wasm'));
 
 parentPort?.on('message', async ({ id, modelFolder, text }: TranslationRequest) => {
   let response: TranslationResponse;

@@ -7,10 +7,13 @@ import { installArchive, isInstalled } from '../downloads';
 import { getPiperArchive } from './piperModels';
 import type { SpeechRequest, SpeechResponse } from './process';
 
+// Every language has a way to read this
+const WARM_UP_TEXT = '1, 2, 3.';
+
 type OnStatus = (key: TranslationKey, params?: TranslationParams, error?: unknown) => void;
 
 interface PendingRequest {
-  resolve: (speech: Speech) => void;
+  resolve: (speech: Speech | null) => void;
   reject: (error: Error) => void;
 }
 
@@ -26,6 +29,7 @@ export class Piper {
   private nextId = 1;
   private pending = new Map<number, PendingRequest>();
   private installs = new Map<string, Promise<void>>();
+  private preloaded = new Set<string>();
   private installQueue: Promise<void> = Promise.resolve();
 
   constructor(
@@ -51,6 +55,14 @@ export class Piper {
     }
   }
 
+  // Loading a voice takes a second or two, so it is better to do it before the first line
+  async preload(voice: PiperVoice) {
+    await this.install(voice);
+    if (this.preloaded.has(voice.model) || !isInstalled(this.getFolder(voice.model))) return;
+    this.preloaded.add(voice.model);
+    await this.synthesize([voice.id], WARM_UP_TEXT, 1);
+  }
+
   // Voices are downloaded one at a time, in the order they were requested
   install(voice: PiperVoice): Promise<void> {
     if (isInstalled(this.getFolder(voice.model))) return Promise.resolve();
@@ -66,13 +78,15 @@ export class Piper {
 
   // Frees the memory taken by the voices of the previous language
   unloadVoices() {
-    if (this.pending.size > 0) return;
     this.stop();
   }
 
   stop() {
     this.process?.kill();
     this.process = null;
+    this.preloaded.clear();
+    for (const { resolve } of this.pending.values()) resolve(null);
+    this.pending.clear();
   }
 
   private async download({ model, name }: PiperVoice) {
@@ -92,7 +106,7 @@ export class Piper {
     return path.join(this.voicesFolder, model);
   }
 
-  private request(options: Omit<SpeechRequest, 'id'>): Promise<Speech> {
+  private request(options: Omit<SpeechRequest, 'id'>): Promise<Speech | null> {
     const child = this.getProcess();
     const id = this.nextId++;
     return new Promise((resolve, reject) => {
@@ -118,6 +132,7 @@ export class Piper {
     child.on('exit', (code) => {
       if (this.process !== child) return;
       this.process = null;
+      this.preloaded.clear();
       for (const { reject } of this.pending.values()) {
         reject(new AppError('error.voice', { error: `exit code ${code}` }));
       }

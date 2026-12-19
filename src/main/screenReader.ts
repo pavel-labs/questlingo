@@ -3,7 +3,6 @@ import type { MessageSource, Region, RegionName, Settings } from '../shared';
 import { compareQuests, mergeQuest } from '../text';
 import { createGameReaders } from './games';
 import type { GameOptions } from './games/game';
-import { recognize } from './ocr';
 import { captureRegion, overlapsRegion, pickRegion } from './screen';
 import { sleep } from './utils';
 
@@ -62,8 +61,7 @@ export class ScreenReader {
       if (!region) return;
 
       onStatus('status.reading');
-      const result = await recognize(await this.captureJournal(region));
-      const paragraphs = this.games[game].cleanJournal(result.paragraphs);
+      const paragraphs = await this.games[game].readJournal(await this.captureJournal(region));
       if (paragraphs.length === 0) {
         onStatus('status.noText');
         return;
