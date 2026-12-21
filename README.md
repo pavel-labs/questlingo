@@ -49,14 +49,24 @@ The game has to be in English, and its text has to stay in one place. Decorative
 
 Move the window by its top bar and resize it from the edges, down to 240×130 pixels. In a narrow window the buttons show only icons, in a low one the status line disappears. Ctrl and the mouse wheel change the size of the text.
 
+When you scroll up to read an older line, new lines do not pull the list down. Press "New lines" to go to them.
+
+Set "Opacity when idle" in the settings below 100%, and the window fades when there are no new lines and the mouse is not over it. The next line brings it back.
+
+The icon in the notification area shows, hides, locks and unlocks the window. It can also bring the window back to the middle of the screen if it got lost.
+
 ## Hotkeys
 
 | Hotkey     | Action                                 |
 | ---------- | -------------------------------------- |
 | Ctrl+Alt+Q | Read the open quest                    |
+| Ctrl+Alt+R | Read the last line again               |
 | Ctrl+Alt+S | Stop speaking                          |
+| Ctrl+Alt+M | Turn the sound on or off               |
 | Ctrl+Alt+T | Lock the window, clicks go to the game |
 | Ctrl+Alt+H | Hide or show the window                |
+
+You can change them in the settings.
 
 ## Narrator and voices
 

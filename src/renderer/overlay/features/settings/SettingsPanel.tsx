@@ -1,6 +1,7 @@
 import { Button } from '../../components/Button';
 import { useT } from '../../context/I18nContext';
 import { api } from '../../lib/api';
+import { useEditing } from '../../lib/useEditing';
 import { GameSection } from './sections/GameSection';
 import { HotkeySection } from './sections/HotkeySection';
 import { LanguageSection } from './sections/LanguageSection';
@@ -19,6 +20,7 @@ interface Props {
 
 export function SettingsPanel({ version, onClose }: Props) {
   const t = useT();
+  useEditing();
 
   function testVoice() {
     onClose();

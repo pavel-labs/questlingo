@@ -7,7 +7,7 @@ import type { Gender } from './voices';
 
 export type Engine = 'local' | 'ollama';
 
-export type HotkeyName = 'quest' | 'skip' | 'lock' | 'hide';
+export type HotkeyName = 'quest' | 'repeat' | 'skip' | 'mute' | 'lock' | 'hide';
 
 export interface Settings {
   game: Game;
@@ -29,6 +29,8 @@ export interface Settings {
   roles: Record<string, CustomRole>;
   fontSize: number;
   opacity: number;
+  // 1 keeps the window as it is when nothing happens
+  idleOpacity: number;
   showOriginal: boolean;
   bounds: Rect | null;
   heroGender: Gender;
@@ -61,6 +63,7 @@ export const DEFAULT_SETTINGS: Settings = {
   roles: {},
   fontSize: 16,
   opacity: 0.92,
+  idleOpacity: 1,
   showOriginal: true,
   bounds: null,
   heroGender: 'male',
@@ -72,7 +75,9 @@ export const DEFAULT_SETTINGS: Settings = {
   autoUpdate: true,
   hotkeys: {
     quest: 'Control+Alt+Q',
+    repeat: 'Control+Alt+R',
     skip: 'Control+Alt+S',
+    mute: 'Control+Alt+M',
     lock: 'Control+Alt+T',
     hide: 'Control+Alt+H',
   },

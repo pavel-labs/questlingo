@@ -29,6 +29,11 @@ function Providers({ initial, children }: Props) {
   );
 }
 
+// The providers stay around when the test renders again
 export function renderWithSettings(children: ReactNode, initial: Partial<Settings> = {}) {
-  return render(<Providers initial={initial}>{children}</Providers>);
+  return render(children, {
+    wrapper: (props: { children: ReactNode }) => (
+      <Providers initial={initial}>{props.children}</Providers>
+    ),
+  });
 }

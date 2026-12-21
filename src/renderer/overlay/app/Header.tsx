@@ -3,7 +3,6 @@ import { Button } from '../components/Button';
 import { Icon, type IconName } from '../components/Icon';
 import { useT } from '../context/I18nContext';
 import { useSettings } from '../context/SettingsContext';
-import { stopSpeech } from '../features/speech/speech';
 import { api } from '../lib/api';
 import styles from './Header.module.css';
 import type { PanelName } from './view';
@@ -34,11 +33,6 @@ export function Header({ panel, onSwitchPanel }: Props) {
   const { muted } = settings;
   const isSettingsOpen = panel === 'settings';
 
-  function toggleMuted() {
-    if (!muted) stopSpeech();
-    update({ muted: !muted });
-  }
-
   return (
     <header className={styles.header}>
       <h1 className={styles.title}>Questlingo</h1>
@@ -52,7 +46,7 @@ export function Header({ panel, onSwitchPanel }: Props) {
         variant="ghost"
         icon={muted ? 'soundOff' : 'soundOn'}
         label={t(muted ? 'soundOff' : 'soundOn')}
-        onClick={toggleMuted}
+        onClick={() => update({ muted: !muted })}
       />
       <HeaderButton
         variant="ghost"

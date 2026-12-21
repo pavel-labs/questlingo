@@ -1,6 +1,7 @@
 import { cleanup } from '@testing-library/react';
 import { afterEach, vi } from 'vitest';
 import { fakeApi } from './fakeApi';
+import { FakeIntersectionObserver } from './fakeObservers';
 
 window.questlingo = fakeApi;
 
@@ -13,6 +14,7 @@ vi.stubGlobal(
     disconnect() {}
   },
 );
+vi.stubGlobal('IntersectionObserver', FakeIntersectionObserver);
 vi.stubGlobal('speechSynthesis', {
   getVoices: () => [],
   addEventListener: vi.fn(),

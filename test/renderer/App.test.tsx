@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import type { Message } from '#shared/messages';
@@ -53,6 +53,40 @@ describe('App', () => {
     send();
     expect(speak).not.toHaveBeenCalled();
     expect(screen.getByText('Cześć!')).toBeTruthy();
+  });
+
+  it('repeats the last line with the hotkey', () => {
+    renderApp();
+    send();
+    send({ id: 2, translation: null });
+    vi.mocked(speak).mockClear();
+    act(() => emit('repeat', undefined));
+    expect(stopSpeech).toHaveBeenCalled();
+    expect(speak).toHaveBeenCalledWith(expect.objectContaining({ id: 1 }), expect.anything());
+  });
+
+  it('goes quiet when the sound is turned off with a hotkey', () => {
+    renderApp();
+    act(() => emit('settings', { ...DEFAULT_SETTINGS, uiLang: 'en', muted: true }));
+    expect(stopSpeech).toHaveBeenCalledTimes(1);
+  });
+
+  it('tells the main process while something is being changed', async () => {
+    renderApp();
+    send();
+    await userEvent.click(screen.getByRole('button', { name: 'Settings' }));
+    await waitFor(() => expect(fakeApi.setEditing).toHaveBeenLastCalledWith(true));
+
+    await userEvent.click(screen.getByRole('button', { name: 'Done' }));
+    await waitFor(() => expect(fakeApi.setEditing).toHaveBeenLastCalledWith(false));
+
+    await userEvent.click(screen.getByRole('button', { name: 'Guard Bo' }));
+    await waitFor(() => expect(fakeApi.setEditing).toHaveBeenLastCalledWith(true));
+    vi.mocked(fakeApi.setEditing).mockClear();
+    // From the editor to the settings: still changing something
+    await userEvent.click(screen.getByRole('button', { name: 'Settings' }));
+    await act(() => Promise.resolve());
+    expect(fakeApi.setEditing).not.toHaveBeenCalled();
   });
 
   it('closes the settings when the player asked for a quest', async () => {

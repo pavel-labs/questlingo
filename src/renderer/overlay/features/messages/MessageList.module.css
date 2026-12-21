@@ -1,0 +1,15 @@
+.newMessages {
+  position: sticky;
+  bottom: 8px;
+  display: block;
+  margin: 0 auto 12px;
+  box-shadow: 0 2px 10px var(--bg);
+}
+/* Covers the last pixels of the list, so being almost at the end is enough */
+.end {
+  height: 24px;
+  margin-top: -24px;
+  pointer-events: none;
+  /* the padding of the panel */
+  scroll-margin-bottom: 10px;
+}

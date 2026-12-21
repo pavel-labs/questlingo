@@ -1,4 +1,4 @@
-import { addTransitionType, startTransition, useState } from 'react';
+import { addTransitionType, startTransition, useEffect, useState } from 'react';
 import type { Message } from '#shared/messages';
 import type { Settings } from '#shared/settings';
 import { useOverlayEvent } from '../../lib/useOverlayEvent';
@@ -11,6 +11,17 @@ export function useMessages(settings: Settings, onRequested: () => void) {
   const [messages, setMessages] = useState<Message[]>([]);
 
   useOverlayEvent('skip', stopSpeech);
+  useOverlayEvent('repeat', () => {
+    const last = messages.findLast((message) => message.translation);
+    if (!last) return;
+    stopSpeech();
+    speak(last, settings);
+  });
+
+  // The sound can also be turned off with a hotkey or from the tray
+  useEffect(() => {
+    if (settings.muted) stopSpeech();
+  }, [settings.muted]);
   useOverlayEvent('message', (message) => {
     startTransition(() => {
       addTransitionType('message');

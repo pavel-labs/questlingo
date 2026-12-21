@@ -59,6 +59,7 @@ const { error, stderr } = await asc.main([
 ]);
 if (error) throw new Error(`${stderr}`);
 
+fs.copyFileSync('icon.ico', `${OUT_DIR}/icon.ico`);
 for (const page of PAGES) {
   fs.copyFileSync(`src/renderer/${page}/index.html`, `${OUT_DIR}/${page}/index.html`);
 }

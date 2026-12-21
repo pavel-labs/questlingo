@@ -14,7 +14,7 @@ function restrictPages() {
 if (app.requestSingleInstanceLock()) {
   let overlay: Overlay | undefined;
 
-  app.on('second-instance', () => overlay?.window.show());
+  app.on('second-instance', () => overlay?.show());
   app.on('window-all-closed', () => app.quit());
   app.whenReady().then(() => {
     restrictPages();

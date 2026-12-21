@@ -32,6 +32,17 @@ describe('mergeSettings', () => {
     expect(settings.hotkeys.quest).toBe('Control+Alt+Q');
   });
 
+  it('adds the hotkeys that came in newer versions', () => {
+    const hotkeys = { quest: 'Control+Shift+Q', skip: 'Control+Alt+S', lock: '', hide: 'F9' };
+    const settings = mergeSettings(JSON.parse(JSON.stringify({ hotkeys })), 'pl');
+    expect(settings.hotkeys).toEqual({
+      ...hotkeys,
+      repeat: 'Control+Alt+R',
+      mute: 'Control+Alt+M',
+    });
+    expect(settings.idleOpacity).toBe(1);
+  });
+
   it('replaces unknown languages', () => {
     const saved = JSON.parse('{ "lang": "xx", "uiLang": "xx" }');
     expect(mergeSettings(saved, 'pl')).toMatchObject({ lang: 'pl', uiLang: 'pl' });

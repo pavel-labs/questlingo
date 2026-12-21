@@ -1,10 +1,11 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import type { Message } from '#shared/messages';
 import { MessageList } from '../../src/renderer/overlay/features/messages/MessageList';
 import { speak } from '../../src/renderer/overlay/features/speech/speech';
 import { fakeApi } from './fakeApi';
+import { setInSight } from './fakeObservers';
 import { renderWithSettings } from './renderWithSettings';
 
 const createMessage = (id: number, speaker: string, patch: Partial<Message> = {}): Message => ({
@@ -49,4 +50,32 @@ it('shows the original when there is no translation', () => {
   renderWithSettings(<MessageList messages={[message]} isLocked={false} />);
   expect(screen.getByText('Text 1')).toBeTruthy();
   expect(screen.queryByRole('button', { name: /: Guard Bo$/ })).toBeNull();
+});
+
+it('does not pull down a player who scrolled up to read', async () => {
+  const first = [createMessage(1, 'Guard Bo')];
+  const { rerender } = renderWithSettings(<MessageList messages={first} isLocked={false} />);
+  setInSight(false);
+  vi.mocked(Element.prototype.scrollIntoView).mockClear();
+
+  const withNew = [...first, createMessage(2, 'Lady Vox')];
+  rerender(<MessageList messages={withNew} isLocked={false} />);
+  expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled();
+
+  await userEvent.click(screen.getByRole('button', { name: /New lines/ }));
+  expect(Element.prototype.scrollIntoView).toHaveBeenCalled();
+  setInSight(true);
+  expect(screen.queryByRole('button', { name: /New lines/ })).toBeNull();
+});
+
+it('shows a quest the player asked for at once', () => {
+  const first = [createMessage(1, 'Guard Bo')];
+  const { rerender } = renderWithSettings(<MessageList messages={first} isLocked={false} />);
+  setInSight(false);
+  vi.mocked(Element.prototype.scrollIntoView).mockClear();
+
+  const quest = createMessage(2, 'Quest', { kind: 'quest', priority: 'requested' });
+  rerender(<MessageList messages={[...first, quest]} isLocked={false} />);
+  expect(Element.prototype.scrollIntoView).toHaveBeenCalled();
+  expect(screen.queryByRole('button', { name: /New lines/ })).toBeNull();
 });

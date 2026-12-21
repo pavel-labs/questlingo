@@ -16,6 +16,7 @@ export const fakeApi = {
   readQuest: vi.fn(),
   forgetQuests: vi.fn(),
   suspendHotkeys: vi.fn(),
+  setEditing: vi.fn(),
   pullModel: vi.fn(),
   testTranslation: vi.fn(),
   synthesize: vi.fn(),

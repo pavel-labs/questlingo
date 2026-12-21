@@ -4,6 +4,7 @@ import { getPiperVoices } from '#shared/voices';
 import { Button } from '../../components/Button';
 import { Select } from '../../components/Select';
 import { useT } from '../../context/I18nContext';
+import { useEditing } from '../../lib/useEditing';
 import styles from './RoleEditor.module.css';
 import { useRole } from './useRole';
 
@@ -18,6 +19,7 @@ interface Props {
 export function RoleEditor({ name, lang, onListen }: Props) {
   const t = useT();
   const { role, isCustom, change, reset } = useRole(name, lang);
+  useEditing();
 
   const voiceOptions = getPiperVoices(lang).map((voice) => ({
     value: voice.id,

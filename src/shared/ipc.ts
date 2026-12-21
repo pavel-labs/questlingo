@@ -21,6 +21,8 @@ export interface OverlayCommands {
   readQuest(): Promise<void>;
   forgetQuests(): void;
   suspendHotkeys(suspended: boolean): void;
+  // The player is changing something, so the window stays bright
+  setEditing(isEditing: boolean): void;
   pullModel(): Promise<void>;
   testTranslation(): Promise<void>;
   synthesize(voiceIds: string[], text: string, speed: number): Promise<Speech | null>;
@@ -34,6 +36,7 @@ export interface OverlayEvents {
   status: string;
   locked: boolean;
   skip: undefined;
+  repeat: undefined;
   updateReady: string;
 }
 

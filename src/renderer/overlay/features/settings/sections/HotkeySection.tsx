@@ -3,7 +3,7 @@ import { Section } from '../../../components/Section';
 import { useT } from '../../../context/I18nContext';
 import { HotkeyField } from '../fields/HotkeyField';
 
-const HOTKEYS: HotkeyName[] = ['quest', 'skip', 'lock', 'hide'];
+const HOTKEYS: HotkeyName[] = ['quest', 'repeat', 'skip', 'mute', 'lock', 'hide'];
 
 export function HotkeySection() {
   const t = useT();

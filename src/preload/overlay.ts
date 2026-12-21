@@ -13,6 +13,7 @@ const api: OverlayApi = {
     readQuest: true,
     forgetQuests: true,
     suspendHotkeys: true,
+    setEditing: true,
     pullModel: true,
     testTranslation: true,
     synthesize: true,

@@ -2,6 +2,7 @@ import { app, dialog } from 'electron';
 import path from 'node:path';
 import { getT, type TFunction } from '#shared/i18n';
 import type { OverlayCommands } from '#shared/ipc';
+import type { HotkeyName } from '#shared/settings';
 import { Hotkeys } from './hotkeys';
 import { handleCommands } from './ipc';
 import { Messages, type ShowMessage } from './messages';
@@ -16,6 +17,8 @@ import { SettingsStore } from './storage/settings';
 import { createTranslator } from './translation/translator';
 import { installUpdate, startUpdater } from './updater';
 import { Overlay } from './windows/overlay';
+import { AppTray } from './windows/tray';
+import { getTrayMenu } from './windows/trayMenu';
 
 const TEST_LINE = 'Greetings, traveler! Bring me ten wolf pelts.';
 
@@ -39,7 +42,10 @@ export function startApp(): Overlay {
     settings,
     translator,
     setStatus: status.set,
-    onMessage: (message) => overlay.send('message', message),
+    onMessage: (message) => {
+      overlay.send('message', message);
+      overlay.wake(message.translation ?? message.text);
+    },
   });
 
   const showMessage: ShowMessage = (source, paragraphs, replies) => {
@@ -57,10 +63,40 @@ export function startApp(): Overlay {
     showMessage,
   });
 
-  const hotkeyActions = {
+  const toggleMuted = () => store.update({ muted: !settings.muted });
+  const toggleLock = () => {
+    overlay.toggleLock();
+    tray.update();
+  };
+
+  const tray = new AppTray(
+    () =>
+      getTrayMenu(
+        { isVisible: overlay.window.isVisible(), isLocked: overlay.isLocked, settings },
+        {
+          toggleWindow: () => overlay.toggleVisibility(),
+          toggleLock,
+          toggleMuted,
+          readQuest: () => screenReader.readJournal(),
+          resetPlace: () => {
+            overlay.resetPlace();
+            tray.update();
+          },
+          quit: () => app.quit(),
+        },
+        t,
+      ),
+    () => overlay.toggleVisibility(),
+  );
+  overlay.window.on('show', () => tray.update());
+  overlay.window.on('hide', () => tray.update());
+
+  const hotkeyActions: Record<HotkeyName, () => void> = {
     quest: () => screenReader.readJournal(),
+    repeat: () => overlay.send('repeat'),
     skip: () => overlay.send('skip'),
-    lock: () => overlay.toggleLock(),
+    mute: toggleMuted,
+    lock: toggleLock,
     hide: () => overlay.toggleVisibility(),
   };
   const hotkeys = new Hotkeys(settings, hotkeyActions, status.set);
@@ -68,7 +104,8 @@ export function startApp(): Overlay {
   const prepareTranslator = () =>
     translator.prepare().catch((error) => status.set('status.error', {}, error));
 
-  store.onChange(['opacity'], () => overlay.window.setOpacity(settings.opacity));
+  store.onChange(['opacity', 'idleOpacity'], () => overlay.updateFading());
+  store.onChange(['muted', 'uiLang', 'hotkeys'], () => tray.update());
   store.onChange(['folder', 'game', 'regions'], () => screenReader.startGame());
   store.onChange(['hotkeys'], () => hotkeys.start());
   store.onChange(['lang'], () => piper.unloadVoices());
@@ -95,6 +132,7 @@ export function startApp(): Overlay {
     readQuest: () => screenReader.readJournal(),
     forgetQuests: () => screenReader.forgetQuests(),
     suspendHotkeys: (suspended) => (suspended ? hotkeys.stop() : hotkeys.start()),
+    setEditing: (isEditing) => overlay.setEditing(isEditing),
     pullModel: () => translator.downloadModel(),
     testTranslation: async () => {
       await showMessage({ kind: 'npc', speaker: 'Guard', priority: 'normal' }, [TEST_LINE]);
@@ -109,6 +147,7 @@ export function startApp(): Overlay {
     translator.stop();
     piper.stop();
     hotkeys.stop();
+    tray.destroy();
     stopOcr();
   });
 

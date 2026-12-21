@@ -1,7 +1,5 @@
 .card {
   margin-bottom: 12px;
-  /* together with the padding of the panel */
-  scroll-margin-bottom: 22px;
 }
 .translation {
   font-size: var(--font-size);

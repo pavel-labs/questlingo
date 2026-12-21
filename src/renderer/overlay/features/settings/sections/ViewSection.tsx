@@ -1,3 +1,4 @@
+import { Hint } from '../../../components/Hint';
 import { Section } from '../../../components/Section';
 import { useT } from '../../../context/I18nContext';
 import { formatPercent } from '../../../lib/format';
@@ -17,6 +18,15 @@ export function ViewSection() {
         step={0.05}
         format={formatPercent}
       />
+      <SettingSlider
+        name="idleOpacity"
+        label="settings.idleOpacity"
+        min={0.1}
+        max={1}
+        step={0.05}
+        format={formatPercent}
+      />
+      <Hint>{t('settings.idleHint')}</Hint>
       <SettingCheckbox name="showOriginal" label="settings.showOriginal" />
     </Section>
   );
