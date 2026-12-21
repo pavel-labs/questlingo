@@ -9,3 +9,19 @@
   color: var(--dim);
   border-top: 1px solid var(--line);
 }
+.status {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.footer button {
+  flex-shrink: 0;
+}
+
+/* The text of the game is more important in a small window */
+@container (height < 170px) {
+  .footer {
+    display: none;
+  }
+}

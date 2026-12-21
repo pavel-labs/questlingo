@@ -7,15 +7,43 @@
   -webkit-app-region: drag;
 }
 .header button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
   font-size: 13px;
   white-space: nowrap;
   -webkit-app-region: no-drag;
 }
 .title {
   flex: 1;
+  min-width: 0;
   margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-size: 13px;
   font-weight: 600;
   color: var(--gold);
   white-space: nowrap;
+}
+
+@container (width < 500px) {
+  .header button {
+    padding: 5px 7px;
+  }
+  /* Still read by screen readers */
+  .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* The empty part of the header still moves the window */
+@container (width < 300px) {
+  .title {
+    visibility: hidden;
+  }
 }

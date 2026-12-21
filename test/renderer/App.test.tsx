@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import type { Message } from '#shared/messages';
@@ -79,6 +79,16 @@ describe('App', () => {
     act(() => emit('locked', true));
     expect(screen.queryAllByRole('button')).toHaveLength(0);
     expect(screen.getByText('Guard Bo')).toBeTruthy();
+  });
+
+  it('changes the size of the text with Ctrl and the wheel', () => {
+    renderApp({ fontSize: 16 });
+    const content = screen.getByRole('main');
+    fireEvent.wheel(content, { deltaY: -100, ctrlKey: true });
+    expect(fakeApi.updateSettings).toHaveBeenLastCalledWith({ fontSize: 17 });
+
+    fireEvent.wheel(content, { deltaY: 100 });
+    expect(fakeApi.updateSettings).toHaveBeenCalledTimes(1);
   });
 
   it('offers to install a new version', async () => {

@@ -45,6 +45,10 @@ Choose "Other game" in the settings and select the areas:
 
 The game has to be in English, and its text has to stay in one place. Decorative fonts are recognized worse.
 
+## The window
+
+Move the window by its top bar and resize it from the edges, down to 240×130 pixels. In a narrow window the buttons show only icons, in a low one the status line disappears. Ctrl and the mouse wheel change the size of the text.
+
 ## Hotkeys
 
 | Hotkey     | Action                                 |

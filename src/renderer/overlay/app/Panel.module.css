@@ -1,5 +1,14 @@
 .panel {
+  container-type: inline-size;
   height: 100%;
   overflow-y: auto;
   padding: 10px 14px;
+  /* The browser would move the list itself when the text grows, the app keeps it at the end */
+  overflow-anchor: none;
+}
+
+@container (width < 360px) or (height < 200px) {
+  .panel {
+    padding: 6px 8px;
+  }
 }

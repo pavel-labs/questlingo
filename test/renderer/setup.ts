@@ -6,6 +6,13 @@ window.questlingo = fakeApi;
 
 // jsdom does not have these
 Element.prototype.scrollIntoView = vi.fn();
+vi.stubGlobal(
+  'ResizeObserver',
+  class {
+    observe() {}
+    disconnect() {}
+  },
+);
 vi.stubGlobal('speechSynthesis', {
   getVoices: () => [],
   addEventListener: vi.fn(),

@@ -6,6 +6,8 @@ import { sleep } from '../utils';
 import { getPreload, loadPage } from './pages';
 
 const DEFAULT_SIZE = { width: 560, height: 440 };
+const MIN_SIZE = { minWidth: 240, minHeight: 130 };
+const SAVE_DELAY = 500;
 const VISIBLE_MARGIN = 50;
 
 function isOnScreen({ x, y, width }: Rect) {
@@ -27,14 +29,13 @@ export class Overlay {
 
   constructor(
     private settings: Settings,
-    onClose: (bounds: Rect) => void,
+    onBoundsChange: (bounds: Rect) => void,
   ) {
     const { bounds, opacity } = settings;
 
     this.window = new BrowserWindow({
       ...(bounds && isOnScreen(bounds) ? bounds : DEFAULT_SIZE),
-      minWidth: 440,
-      minHeight: 220,
+      ...MIN_SIZE,
       frame: false,
       alwaysOnTop: true,
       fullscreenable: false,
@@ -49,7 +50,18 @@ export class Overlay {
     });
     this.window.setAlwaysOnTop(true, 'screen-saver');
     this.window.setOpacity(opacity);
-    this.window.on('close', () => onClose(this.window.getNormalBounds()));
+    // Saved at once, the place stays even if the computer turns off with the game
+    let saveTimer: NodeJS.Timeout | undefined;
+    const saveBounds = () => {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => onBoundsChange(this.window.getNormalBounds()), SAVE_DELAY);
+    };
+    this.window.on('move', saveBounds);
+    this.window.on('resize', saveBounds);
+    this.window.on('close', () => {
+      clearTimeout(saveTimer);
+      onBoundsChange(this.window.getNormalBounds());
+    });
     loadPage(this.window, 'overlay');
   }
 

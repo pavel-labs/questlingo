@@ -1,4 +1,4 @@
-import { addTransitionType, startTransition, useReducer, type CSSProperties } from 'react';
+import { addTransitionType, startTransition, useReducer, useRef, type CSSProperties } from 'react';
 import type { AppInfo } from '#shared/ipc';
 import type { Settings } from '#shared/settings';
 import { I18nProvider } from '../context/I18nContext';
@@ -12,6 +12,7 @@ import { Footer } from './Footer';
 import { Header } from './Header';
 import { Panel } from './Panel';
 import { useAppInfo } from './useAppInfo';
+import { useFontZoom } from './useFontZoom';
 import { viewReducer, type PanelName, type View } from './view';
 
 function getInitialView({ game, folder, regions }: Settings): View {
@@ -25,6 +26,9 @@ export function App({ info }: { info: AppInfo }) {
 
   const messages = useMessages(settings, () => dispatch({ type: 'showPanel', panel: 'messages' }));
   useOverlayEvent('locked', (locked) => dispatch({ type: 'setLocked', isLocked: locked }));
+
+  const contentRef = useRef<HTMLElement>(null);
+  useFontZoom(contentRef, settings.fontSize, (fontSize) => updateSettings({ fontSize }));
 
   function switchPanel(next: PanelName) {
     startTransition(() => {
@@ -40,8 +44,8 @@ export function App({ info }: { info: AppInfo }) {
       <SettingsProvider settings={settings} update={updateSettings}>
         <div className={styles.app} style={style}>
           {!isLocked && <Header panel={panel} onSwitchPanel={switchPanel} />}
-          <main className={styles.content}>
-            <Panel name="messages" current={panel}>
+          <main ref={contentRef} className={styles.content}>
+            <Panel name="messages" current={panel} keepAtEnd>
               <MessageList messages={messages} isLocked={isLocked} />
             </Panel>
             <Panel name="settings" current={panel}>

@@ -7,7 +7,19 @@
 }
 .buttons {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   justify-self: start;
   max-width: 100%;
+}
+
+/* The label goes above the field */
+@container (width < 400px) {
+  .field {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 4px;
+  }
+  .field > :first-child {
+    grid-column: 1 / -1;
+  }
 }

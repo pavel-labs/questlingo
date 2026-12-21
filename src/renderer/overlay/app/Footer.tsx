@@ -12,7 +12,9 @@ export function Footer({ status, newVersion }: Props) {
   const t = useT();
   return (
     <footer className={styles.footer}>
-      <output>{status}</output>
+      <output className={styles.status} title={status}>
+        {status}
+      </output>
       {newVersion && (
         <Button onClick={() => api.installUpdate()}>{t('update', { version: newVersion })}</Button>
       )}
